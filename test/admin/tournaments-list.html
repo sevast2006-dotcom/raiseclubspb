@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Турниры - Poker Admin</title>
+    <style>
+        /* ... копируем основные стили из tournament-admin.html ... */
+        .tournament-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .tournament-card {
+            background: rgba(27,27,34,.9);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tournament-card:hover {
+            border-color: rgba(154,27,72,.8);
+            transform: translateY(-2px);
+        }
+        .tournament-card h3 {
+            margin: 0 0 10px 0;
+            color: var(--gold);
+        }
+        .tournament-date {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        .tournament-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .create-form {
+            background: rgba(27,27,34,.9);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Турниры</h1>
+        
+        <div class="create-form">
+            <h2>Создать новый турнир</h2>
+            <div style="display: grid; gap: 10px; max-width: 400px;">
+                <input type="text" id="tournamentName" placeholder="Название турнира">
+                <button class="btn btn-primary" id="createTournament">Создать</button>
+            </div>
+        </div>
+        
+        <div class="tournament-grid" id="tournamentList"></div>
+    </div>
+
+    <script>
+    async function loadTournaments() {
+        try {
+            const res = await fetch('/api/admin-tournament.php?list=1');
+            const data = await res.json();
+            
+            const list = document.getElementById('tournamentList');
+            list.innerHTML = '';
+            
+            data.tournaments.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'tournament-card';
+                card.onclick = () => window.location.href = `tournament-admin.html?id=${t.id}`;
+                
+                const settings = JSON.parse(t.settings);
+                
+                card.innerHTML = `
+                    <h3>${t.name}</h3>
+                    <div class="tournament-date">Создан: ${new Date(t.created_at).toLocaleString()}</div>
+                    <div class="tournament-stats">
+                        <span>👥 ${t.player_count} игроков</span>
+                        <span>🪑 ${settings.tables} столов</span>
+                    </div>
+                `;
+                
+                list.appendChild(card);
+            });
+        } catch (e) {
+            console.error('Failed to load tournaments:', e);
+        }
+    }
+
+    document.getElementById('createTournament').addEventListener('click', async () => {
+        const name = document.getElementById('tournamentName').value.trim();
+        if (!name) {
+            alert('Введите название турнира');
+            return;
+        }
+        
+        try {
+            const res = await fetch('/api/admin-tournament.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            
+            const data = await res.json();
+            if (data.success) {
+                window.location.href = `tournament-admin.html?id=${data.id}`;
+            }
+        } catch (e) {
+            alert('Ошибка при создании турнира');
+        }
+    });
+
+    loadTournaments();
+    </script>
+</body>
+</html>

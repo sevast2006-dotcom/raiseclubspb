@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход через Telegram</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#120808;color:#fff;font-family:Inter,Arial,sans-serif;padding:24px;box-sizing:border-box}
+    .card{width:100%;max-width:420px;background:linear-gradient(180deg,#221010 0%,#140909 100%);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+    h1{margin:0 0 10px 0;font-size:26px}
+    p{opacity:.75;line-height:1.5;margin:0 0 18px 0}
+    .fallback{display:inline-block;margin-top:16px;color:#f3c56b;text-decoration:none;font-weight:700}
+    .small{margin-top:14px;font-size:12px;opacity:.6}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Вход через Telegram</h1>
+    <p>Нажми кнопку ниже и авторизуйся через Telegram. После успешного входа окно закроется автоматически.</p>
+
+    <script async src="https://telegram.org/js/telegram-widget.js?22"
+      data-telegram-login="raisespbclub123_bot"
+      data-size="large"
+      data-radius="12"
+      data-auth-url="https://raiseclubspb.ru/test/api/telegram-auth.php"
+      data-request-access="write">
+    </script>
+
+    <div>
+      <a class="fallback" href="https://t.me/raisespbclub123_bot" target="_blank" rel="noopener">Открыть бота в Telegram</a>
+    </div>
+
+    <div class="small">Если кнопка не появилась, проверь доступ к telegram.org или попробуй через VPN.</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Вход — RAISE CLUB</title>
+    <style>
+        :root {
+            --bg: #0f0f12;
+            --text: #f2f2f4;
+            --muted: #a8a8b3;
+            --gold: #C9A959;
+            --danger: #ff6b6b;
+            --ok: #47d18c;
+            --line: #2a2a35;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #1a0f12, #0a0a0f);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .card {
+            max-width: 450px;
+            width: 100%;
+            background: linear-gradient(160deg, rgba(18,18,21,0.95), rgba(18,18,21,0.85));
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .logo { text-align: center; margin-bottom: 24px; }
+        .logo h1 { font-size: 28px; color: var(--gold); letter-spacing: 2px; }
+        .logo p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+        
+        .step { display: none; }
+        .step.active { display: block; }
+        .step h2 { font-size: 20px; margin-bottom: 20px; text-align: center; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; font-weight: 500; }
+        
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(27,27,34,0.9);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,89,0.2); }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold), #b8943a);
+            border: none;
+            border-radius: 16px;
+            color: #0a0a0f;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+        
+        .message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+        .message.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: var(--danger); }
+        .message.success { background: rgba(71,209,140,0.1); border: 1px solid rgba(71,209,140,0.3); color: var(--ok); }
+        
+        .timer { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+        .resend { background: none; border: none; color: var(--gold); cursor: pointer; text-decoration: underline; margin-top: 12px; display: inline-block; }
+        .resend:disabled { opacity: 0.5; cursor: not-allowed; }
+        .link { text-align: center; margin-top: 20px; }
+        .link a { color: var(--gold); text-decoration: none; font-size: 13px; }
+        
+        .code-input { display: flex; gap: 10px; justify-content: center; }
+        .code-input input { width: 60px; text-align: center; font-size: 24px; font-weight: bold; padding: 12px; }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--line);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn.loading { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">
+            <h1>♠ RAISE CLUB</h1>
+            <p>Вход в личный кабинет</p>
+        </div>
+        
+        <!-- Шаг 1: Ввод email -->
+        <div id="stepEmail" class="step active">
+            <h2>Введите ваш email</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="emailInput" placeholder="example@mail.ru" autocomplete="off">
+            </div>
+            <button class="btn" id="sendCodeBtn">Получить код</button>
+            <div id="emailMessage" class="message"></div>
+            <div class="link">
+                <a href="#" onclick="event.preventDefault(); window.location.href='/';">← Вернуться на главную</a>
+            </div>
+        </div>
+        
+        <!-- Шаг 2: Ввод кода -->
+        <div id="stepCode" class="step">
+            <h2>Введите код из письма</h2>
+            <div class="form-group">
+                <label>Код подтверждения</label>
+                <div class="code-input">
+                    <input type="text" maxlength="1" class="code-digit" data-index="0">
+                    <input type="text" maxlength="1" class="code-digit" data-index="1">
+                    <input type="text" maxlength="1" class="code-digit" data-index="2">
+                    <input type="text" maxlength="1" class="code-digit" data-index="3">
+                    <input type="text" maxlength="1" class="code-digit" data-index="4">
+                    <input type="text" maxlength="1" class="code-digit" data-index="5">
+                </div>
+            </div>
+            <button class="btn" id="verifyCodeBtn">Войти</button>
+            <div id="codeMessage" class="message"></div>
+            <div class="timer" id="timer"></div>
+            <div class="link">
+                <button class="resend" id="resendBtn">Отправить код повторно</button>
+                <a href="#" onclick="event.preventDefault(); goToStep('email');" style="display: block; margin-top: 10px;">← Назад</a>
+            </div>
+        </div>
+        
+        <!-- Шаг 3: Ввод ника -->
+        <div id="stepNick" class="step">
+            <h2>Придумайте никнейм</h2>
+            <div class="form-group">
+                <label>Ваш ник в RAISE CLUB</label>
+                <input type="text" id="nickInput" placeholder="Например: PokerPro" maxlength="24">
+            </div>
+            <button class="btn" id="setNickBtn">Завершить регистрацию</button>
+            <div id="nickMessage" class="message"></div>
+            <div class="link">
+                <a href="#" onclick="event.preventDefault(); goToStep('code');">← Назад</a>
+            </div>
+        </div>
+        
+        <!-- Шаг 4: Ввод пароля -->
+        <div id="stepPassword" class="step">
+            <h2>Придумайте пароль</h2>
+            <p id="passwordNickname" class="muted" style="text-align: center; margin-bottom: 16px;"></p>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" id="passwordInput" placeholder="Введите пароль">
+            </div>
+            <div class="form-group">
+                <label>Повторите пароль</label>
+                <input type="password" id="passwordConfirmInput" placeholder="Повторите пароль">
+            </div>
+            <button class="btn" id="setPasswordBtn">Сохранить и войти</button>
+            <div id="passwordMessage" class="message"></div>
+            <div class="link">
+                <a href="#" onclick="event.preventDefault(); goToStep('code');">← Назад</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    let currentEmail = '';
+    let currentCode = '';
+    let timerInterval = null;
+    let secondsLeft = 0;
+    
+    function goToStep(step) {
+        document.getElementById('stepEmail').classList.remove('active');
+        document.getElementById('stepCode').classList.remove('active');
+        document.getElementById('stepNick').classList.remove('active');
+        document.getElementById(`step${step.charAt(0).toUpperCase() + step.slice(1)}`).classList.add('active');
+        
+        if (step === 'code') {
+            startTimer(600);
+            document.querySelector('.code-digit').focus();
+        }
+    }
+    
+    function startTimer(seconds) {
+        if (timerInterval) clearInterval(timerInterval);
+        secondsLeft = seconds;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            secondsLeft--;
+            updateTimerDisplay();
+            if (secondsLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('resendBtn').disabled = false;
+                document.getElementById('timer').innerHTML = 'Код просрочен. Запросите новый.';
+            }
+        }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+        document.getElementById('timer').innerHTML = `Код действителен: ${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    async function sendCode() {
+        const email = document.getElementById('emailInput').value.trim();
+        if (!email) { showMessage('emailMessage', 'Введите email', 'error'); return; }
+        if (!/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email)) { showMessage('emailMessage', 'Введите корректный email', 'error'); return; }
+        
+        const btn = document.getElementById('sendCodeBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span> Отправка...';
+        
+        try {
+            const res = await fetch('/api/request-code.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            console.log('Send code response:', data);
+            
+            if (res.ok) {
+                currentEmail = email;
+                if (data.debug_code) {
+                    alert(`Тестовый код: ${data.debug_code}`);
+                }
+                showMessage('emailMessage', data.message || 'Код отправлен!', 'success');
+                goToStep('code');
+            } else {
+                showMessage('emailMessage', data.error || 'Ошибка отправки', 'error');
+            }
+        } catch (e) {
+            showMessage('emailMessage', 'Ошибка соединения', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Получить код';
+        }
+    }
+    
+    function getCodeFromInputs() {
+        let code = '';
+        document.querySelectorAll('.code-digit').forEach(d => code += d.value);
+        return code;
+    }
+    
+    async function verifyCode() {
+        const code = getCodeFromInputs();
+        if (code.length !== 6) { showMessage('codeMessage', 'Введите полный код', 'error'); return; }
+        currentCode = code;
+        
+        const btn = document.getElementById('verifyCodeBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span> Проверка...';
+        
+        try {
+            const res = await fetch('/api/verify-code.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail, code: currentCode, action: 'verify' })
+            });
+            const data = await res.json();
+            console.log('Verify code response:', data);
+            
+            if (res.ok && data.valid) {
+                // Код верный, переходим к вводу ника
+                goToStep('nick');
+            } else {
+                showMessage('codeMessage', data.error || 'Неверный код', 'error');
+            }
+        } catch (e) {
+            showMessage('codeMessage', 'Ошибка соединения', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Войти';
+        }
+    }
+    
+    async function setNickname() {
+    const nickname = document.getElementById('nickInput').value.trim();
+    if (!nickname) { showMessage('nickMessage', 'Введите никнейм', 'error'); return; }
+    
+    const btn = document.getElementById('setNickBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading"></span> Сохранение...';
+    
+    try {
+        const res = await fetch('/api/verify-code.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                email: currentEmail, 
+                code: currentCode, 
+                nickname: nickname,
+                action: 'complete'
+            })
+        });
+        const data = await res.json();
+        console.log('Complete registration response:', data);
+        
+        if (res.ok && data.player) {
+            localStorage.setItem('web_player', JSON.stringify(data.player));
+            window.location.href = '/test/webapp/index.html';
+        } else if (res.status === 409) {
+            // Ник занят — показываем сообщение
+            if (data.error.includes('Этот email уже привязан к другому нику')) {
+                // Показываем пользователю его настоящий ник
+                showMessage('nickMessage', data.error, 'error');
+                // Можно предложить ввести правильный ник
+                document.getElementById('nickInput').value = '';
+                document.getElementById('nickInput').placeholder = data.error.split('Введите свой ник: ')[1] || 'Введите ваш ник';
+            } else {
+                showMessage('nickMessage', data.error || 'Ник уже занят', 'error');
+            }
+        } else {
+            showMessage('nickMessage', data.error || 'Ошибка', 'error');
+        }
+    } catch (e) {
+        showMessage('nickMessage', 'Ошибка соединения', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Завершить регистрацию';
+    }
+}
+    
+    async function resendCode() {
+        const btn = document.getElementById('resendBtn');
+        btn.disabled = true;
+        btn.textContent = 'Отправка...';
+        
+        try {
+            const res = await fetch('/api/request-code.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentEmail })
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                if (data.debug_code) {
+                    alert(`Новый тестовый код: ${data.debug_code}`);
+                }
+                showMessage('codeMessage', 'Код отправлен повторно', 'success');
+                startTimer(600);
+                document.querySelectorAll('.code-digit').forEach(d => d.value = '');
+                document.querySelector('.code-digit').focus();
+            } else {
+                showMessage('codeMessage', data.error || 'Ошибка', 'error');
+            }
+        } catch (e) {
+            showMessage('codeMessage', 'Ошибка соединения', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Отправить код повторно';
+        }
+    }
+    
+    function showMessage(elementId, text, type) {
+        const el = document.getElementById(elementId);
+        el.textContent = text;
+        el.className = `message ${type}`;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 5000);
+    }
+    
+    function setupCodeInputs() {
+        const inputs = document.querySelectorAll('.code-digit');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < 5) inputs[index + 1].focus();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) inputs[index - 1].focus();
+                if (e.key === 'Enter') verifyCode();
+            });
+        });
+    }
+    
+    async function checkSession() {
+        try {
+            const res = await fetch('/api/check-session.php');
+            const data = await res.json();
+            if (data.authenticated && data.player) {
+                localStorage.setItem('web_player', JSON.stringify(data.player));
+                window.location.href = '/test/webapp/index.html';
+            }
+        } catch (e) {}
+    }
+    
+    document.getElementById('sendCodeBtn').addEventListener('click', sendCode);
+    document.getElementById('verifyCodeBtn').addEventListener('click', verifyCode);
+    document.getElementById('setNickBtn').addEventListener('click', setNickname);
+    document.getElementById('resendBtn').addEventListener('click', resendCode);
+    document.getElementById('emailInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendCode(); });
+    
+    setupCodeInputs();
+    checkSession();
+</script>
+</body>
+</html>

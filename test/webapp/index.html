@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RAISE CLUB — Веб-версия</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #0f0f12;
+            color: #f2f2f4;
+            min-height: 100vh;
+        }
+        .app { max-width: 720px; margin: 0 auto; padding: 16px 16px 100px; }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(160deg, #1a1a1f, #121215);
+            border-radius: 20px;
+            border: 1px solid rgba(247,243,234,.12);
+        }
+        .logo { font-size: 24px; font-weight: 900; color: #C9A959; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-name { font-weight: 700; }
+        .logout-btn {
+            background: rgba(255,77,109,.15);
+            border: 1px solid rgba(255,77,109,.35);
+            color: #ffd6de;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .card {
+            background: linear-gradient(160deg, #1a1a1f, #121215);
+            border: 1px solid rgba(247,243,234,.12);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .card-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; color: #C9A959; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat {
+            text-align: center;
+            padding: 16px;
+            background: rgba(27,27,34,.6);
+            border-radius: 16px;
+        }
+        .stat-value { font-size: 24px; font-weight: 900; color: #C9A959; }
+        .stat-label { font-size: 12px; color: rgba(247,243,234,.6); margin-top: 4px; }
+        .tournament-list { display: flex; flex-direction: column; gap: 12px; }
+        .tournament-item {
+            padding: 16px;
+            background: rgba(27,27,34,.4);
+            border-radius: 16px;
+            border: 1px solid rgba(247,243,234,.08);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tournament-item:hover { background: rgba(27,27,34,.6); border-color: rgba(201,169,89,.3); }
+        .tournament-name { font-weight: 800; font-size: 16px; }
+        .tournament-date { font-size: 12px; color: rgba(247,243,234,.5); margin-top: 4px; }
+        .loading { text-align: center; padding: 40px; color: rgba(247,243,234,.6); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="logo">♠ RAISE CLUB</div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Загрузка...</span>
+                <button class="logout-btn" id="logoutBtn">Выйти</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">🏆 Моя статистика</div>
+            <div class="stats">
+                <div class="stat"><div class="stat-value" id="statPoints">0</div><div class="stat-label">Очки</div></div>
+                <div class="stat"><div class="stat-value" id="statBounty">0</div><div class="stat-label">Баунти</div></div>
+                <div class="stat"><div class="stat-value" id="statTournaments">0</div><div class="stat-label">Турниров</div></div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">📅 Ближайшие турниры</div>
+            <div id="tournamentsList" class="tournament-list"><div class="loading">Загрузка...</div></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPlayer = null;
+        
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/check-session.php');
+                const data = await res.json();
+                if (data.authenticated && data.player) {
+                    currentPlayer = data.player;
+                    updateUI();
+                    loadTournaments();
+                } else {
+                    const stored = localStorage.getItem('web_player');
+                    if (stored) {
+                        currentPlayer = JSON.parse(stored);
+                        updateUI();
+                        loadTournaments();
+                    } else {
+                        window.location.href = '/test/webapp/auth.html';
+                    }
+                }
+            } catch (e) {
+                window.location.href = '/test/webapp/auth.html';
+            }
+        }
+        
+        function updateUI() {
+            if (currentPlayer) {
+                document.getElementById('userName').textContent = currentPlayer.nickname || currentPlayer.name;
+                document.getElementById('statPoints').textContent = currentPlayer.points || 0;
+                document.getElementById('statBounty').textContent = currentPlayer.bounty || 0;
+                document.getElementById('statTournaments').textContent = currentPlayer.tournaments_played || 0;
+            }
+        }
+        
+        async function loadTournaments() {
+            try {
+                const res = await fetch('/api/tournaments.php');
+                const tournaments = await res.json();
+                const list = document.getElementById('tournamentsList');
+                list.innerHTML = '';
+                if (!tournaments.length) { list.innerHTML = '<div class="loading">Нет активных турниров</div>'; return; }
+                const upcoming = tournaments.filter(t => t.status !== 'completed').slice(0, 5);
+                upcoming.forEach(t => {
+                    const item = document.createElement('div');
+                    item.className = 'tournament-item';
+                    item.innerHTML = `<div class="tournament-name">${t.title || 'Турнир'}</div><div class="tournament-date">${t.date || ''} ${t.time ? 'в ' + t.time : ''}</div>`;
+                    list.appendChild(item);
+                });
+                if (!upcoming.length) list.innerHTML = '<div class="loading">Нет предстоящих турниров</div>';
+            } catch (e) {
+                document.getElementById('tournamentsList').innerHTML = '<div class="loading">Ошибка загрузки</div>';
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/logout.php', { method: 'POST' });
+            localStorage.removeItem('web_player');
+            window.location.href = '/test/webapp/auth.html';
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        checkAuth();
+    </script>
+</body>
+</html>

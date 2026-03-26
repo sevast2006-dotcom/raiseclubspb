@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="format-detection" content="telephone=no"/>
+  <title>Poker Admin — Турнир</title>
+  <style>
+    :root{
+      --bg:#0f0f12;
+      --text:#e9e9ef;
+      --muted:#a9a9b8;
+      --accent:#5d0124;
+      --accent2:#9a1b48;
+      --danger:#ff4d6d;
+      --ok:#53d18a;
+      --warn:#f5b74f;
+      --line:#2a2a35;
+      --shadow: 0 10px 24px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;background:var(--bg)}
+    body{
+      margin:0;
+      min-height:100%;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(93,1,36,.35), transparent 60%),
+                  radial-gradient(900px 600px at 120% 20%, rgba(154,27,72,.20), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      padding-left: max(0px, env(safe-area-inset-left));
+      padding-right: max(0px, env(safe-area-inset-right));
+      padding-bottom: max(0px, env(safe-area-inset-bottom));
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(15,15,18,.88);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1480px;margin:0 auto;padding:16px}
+    @supports (padding:max(0px)){
+      .wrap{padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px, env(safe-area-inset-right));}
+    }
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding:14px 16px;
+    }
+    .brand{display:flex; gap:12px; align-items:center;}
+    .logo{
+      width:40px;height:40px;border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: var(--shadow);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;
+    }
+    .title{display:flex;flex-direction:column;line-height:1.1}
+    .title b{font-size:15px}
+    .title span{color:var(--muted);font-size:12px}
+    .tabs{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:0 16px 14px;}
+    .tabbtn{
+      border:1px solid var(--line);
+      background: rgba(22,22,27,.7);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .tabbtn.active{border-color: rgba(93,1,36,.8); background: rgba(93,1,36,.25);}
+
+    .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;padding:16px}
+    @media(max-width:1080px){.grid{grid-template-columns:1fr} header{position:relative}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(22,22,27,.92), rgba(22,22,27,.76));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0;
+      padding:14px 14px 10px;
+      font-size:14px;
+      letter-spacing:.2px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .card h2 small{color:var(--muted);font-weight:500}
+    .card .content{padding:14px}
+    label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+    input, select, button, textarea{font-family:inherit;font-size:16px;}
+    input, select, textarea{
+      width:100%;
+      background: rgba(27,27,34,.94);
+      color:var(--text);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 10px;
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(154,27,72,.8);
+      box-shadow: 0 0 0 3px rgba(154,27,72,.15);
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .row4{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:10px}
+    .mt10{margin-top:10px}
+    .mt12{margin-top:12px}
+    .btn{
+      background: linear-gradient(135deg, rgba(93,1,36,.95), rgba(154,27,72,.88));
+      border:1px solid rgba(154,27,72,.65);
+      color:white;
+      padding:12px 14px;
+      min-height:44px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      white-space:nowrap;
+      touch-action:manipulation;
+    }
+    .btn.secondary{background: rgba(27,27,34,.9); border:1px solid var(--line); color:var(--text)}
+    .btn.danger{background: rgba(255,77,109,.12); border:1px solid rgba(255,77,109,.35); color:#ffd6de}
+    .btn.ok{background: rgba(83,209,138,.14); border:1px solid rgba(83,209,138,.45); color:#cffff0}
+    .btn.warn{background: rgba(245,183,79,.14); border:1px solid rgba(245,183,79,.45); color:#ffe8b2}
+    .btn.small{padding:9px 12px;min-height:40px;border-radius:10px;font-size:13px}
+    .btn.tiny{padding:7px 10px;min-height:36px;border-radius:10px;font-size:13px}
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(27,27,34,.9);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text)}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(27,27,34,.72);
+    }
+    th, td{padding:10px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+    th{color:var(--muted);font-weight:600;background: rgba(35,35,50,.35);white-space:nowrap;text-align:left}
+    tr:last-child td{border-bottom:none}
+    .mono{font-family:var(--mono)}
+    .muted{color:var(--muted)}
+    .right{text-align:right}
+    .nowrap{white-space:nowrap}
+    .badge{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background: rgba(35,35,50,.35)}
+    .badge.ok{border-color: rgba(83,209,138,.35); background: rgba(83,209,138,.10); color:#cffff0}
+    .badge.out{border-color: rgba(255,77,109,.40); background: rgba(255,77,109,.10); color:#ffd6de}
+    .badge.play{border-color: rgba(154,27,72,.35); background: rgba(154,27,72,.12); color:#ffd7e5}
+    .badge.warn{border-color: rgba(245,183,79,.40); background: rgba(245,183,79,.10); color:#ffe8b2}
+
+    .importArea{display:grid;grid-template-columns:1.4fr .6fr;gap:12px}
+    @media(max-width:900px){.importArea{grid-template-columns:1fr}}
+
+    .tableScrollX{overflow:auto;max-width:100%}
+    .resultsTable{min-width:1240px}
+
+    .counterLine{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+    .counterLine .count{min-width:30px;text-align:right;font-family:var(--mono);font-weight:800}
+
+    .playerGrid{display:grid;grid-template-columns:repeat(10, minmax(0,1fr));gap:8px}
+    @media(max-width:1300px){.playerGrid{grid-template-columns:repeat(8, minmax(0,1fr))}}
+    @media(max-width:1100px){.playerGrid{grid-template-columns:repeat(6, minmax(0,1fr))}}
+    @media(max-width:800px){.playerGrid{grid-template-columns:repeat(4, minmax(0,1fr))}}
+    .playerTile{
+      min-height:62px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(27,27,34,.85);
+      padding:8px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .playerTile:hover{transform:translateY(-1px)}
+    .playerTile.selected{outline:2px solid rgba(154,27,72,.7); outline-offset:2px}
+    .playerTile.arrived{border-color: rgba(83,209,138,.35); background: rgba(83,209,138,.08)}
+    .playerTile.paid{border-color: rgba(245,183,79,.35); background: rgba(245,183,79,.08)}
+    .playerTile.seated{box-shadow: inset 0 0 0 1px rgba(154,27,72,.55)}
+    .playerTile .num{font-size:18px;font-weight:900}
+    .playerTile .nick{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}
+    @media(max-width:980px){.tables{grid-template-columns:1fr}}
+    .tableCard{border:1px solid var(--line);border-radius:var(--radius);background: linear-gradient(180deg, rgba(22,22,27,.92), rgba(22,22,27,.72));box-shadow: var(--shadow);overflow:hidden}
+    .tableHead{padding:12px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px}
+    .seat{
+      min-height:74px;
+      border-radius:14px;
+      border:1px dashed rgba(169,169,184,.28);
+      background: rgba(27,27,34,.55);
+      padding:8px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:4px;
+      position:relative;
+      user-select:none;
+      cursor:pointer;
+    }
+    .seat[data-filled="true"]{border-style:solid;border-color: rgba(154,27,72,.35);background: rgba(93,1,36,.14)}
+    .seat.dropHover{outline:2px solid rgba(154,27,72,.55); outline-offset:2px}
+    .seatTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+    .seatNum{font-weight:900;font-size:18px;letter-spacing:.2px}
+    .seatNick{font-weight:700;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    .footerNote{padding:10px 16px 16px;color:var(--muted);font-size:12px}
+
+    .tabbtn, .playerTile, .seat{touch-action:manipulation}
+    .tabbtn:active, .btn:active, .playerTile:active, .seat:active{transform:scale(.99)}
+    input[type=number]{appearance:textfield;-moz-appearance:textfield}
+    textarea{resize:vertical}
+    @media (hover:none){
+      .playerTile:hover{transform:none}
+    }
+    @media(max-width:1366px){
+      .row4{grid-template-columns:1fr 1fr}
+      .playerGrid{grid-template-columns:repeat(5, minmax(0,1fr))}
+      .resultsTable{min-width:1040px}
+    }
+    @media(max-width:1024px){
+      .topbar{align-items:flex-start;flex-direction:column}
+      .tabs{position:sticky;top:0;z-index:9;background:rgba(15,15,18,.95);backdrop-filter:blur(10px);padding-top:10px}
+      .playerGrid{grid-template-columns:repeat(4, minmax(0,1fr))}
+      .seats{grid-template-columns:repeat(4,minmax(0,1fr))}
+      th, td{padding:12px 8px}
+    }
+    @media(max-width:820px){
+      .row,.row3,.row4{grid-template-columns:1fr}
+      .playerGrid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .seats{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .card .content{padding:12px}
+    }
+
+    .loading {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(5px);
+    }
+    .loading.hidden { display: none; }
+    .spinner {
+      width: 50px; height: 50px;
+      border: 3px solid var(--line);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">♠</div>
+        <div class="title">
+          <b>Poker Admin</b>
+          <span>Массовый импорт • пришёл / оплачено • ре-энтри / аддон • ручная рассадка</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+        <span class="pill">Игроков: <b id="statPlayers">0</b></span>
+        <span class="pill">Ре-энтри: <b id="statReentries">0</b></span>
+        <span class="pill">Аддоны: <b id="statAddons">0</b></span>
+        <span class="pill">Оплачено всего: <b id="statPaidUnits">0</b></span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tabbtn active" data-tab="players">Игроки</button>
+      <button class="tabbtn" data-tab="seating">Рассадка</button>
+      <button class="tabbtn" data-tab="results">ИТОГИ</button>
+      <button class="tabbtn" data-tab="settings">Настройки</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <input type="hidden" id="tournamentId" value="">
+  
+  <section id="tab-players">
+    <div class="grid">
+      <div class="card">
+        <h2>
+          <span>Игроки</span>
+          <small>массовое добавление + статусы «пришёл / оплачено»</small>
+        </h2>
+        <div class="content">
+          <div class="row4">
+            <div>
+              <label>Ник</label>
+              <input id="inNick" placeholder="например: Vanya_Pro" />
+            </div>
+            <div>
+              <label>Ре-энтри</label>
+              <input id="inReentries" type="number" min="0" step="1" value="0" />
+            </div>
+            <div>
+              <label>Аддон</label>
+              <input id="inAddons" type="number" min="0" step="1" value="0" />
+            </div>
+            <div>
+              <label>Действие</label>
+              <button class="btn" id="btnAdd">Добавить игрока</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="importArea">
+            <div>
+              <label>Массовое добавление списком</label>
+              <textarea id="bulkInput" rows="6" placeholder="Вставь список ников сюда, по одному в строке.&#10;Можно также строки через запятую или точку с запятой."></textarea>
+            </div>
+            <div>
+              <label>TXT-файл со списком</label>
+              <input id="bulkFile" type="file" accept=".txt,text/plain" />
+              <div class="mt12" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn" id="btnBulkAdd">Добавить список</button>
+                <button class="btn secondary" id="btnClearBulk">Очистить поле</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt12">
+            <div>
+              <label>Поиск</label>
+              <input id="inSearch" placeholder="по нику или номеру (например: 12 или #12)..." />
+            </div>
+            <div>
+              <label>Сортировка</label>
+              <select id="inSort">
+                <option value="numAsc">По номеру (1→)</option>
+                <option value="alpha">По нику (A→Z)</option>
+                <option value="status">Сначала оплаченные / пришедшие</option>
+                <option value="reentriesDesc">По ре-энтри (убыв.)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:80px">№</th>
+                  <th>Ник</th>
+                  <th class="right nowrap" style="width:140px">Ре-энтри</th>
+                  <th class="right nowrap" style="width:140px">Аддон</th>
+                  <th class="right nowrap" style="width:210px">Статус</th>
+                  <th class="right" style="width:140px">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="playersBody"></tbody>
+            </table>
+          </div>
+
+          <div class="mt10" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn secondary" id="btnResetSeating">Очистить рассадку</button>
+            <button class="btn danger" id="btnResetAll">Сбросить всё</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Подсказки</span>
+          <small>как теперь работает логика</small>
+        </h2>
+        <div class="content">
+          <div class="pill" style="display:block; border-radius:14px; padding:10px 12px; margin-bottom:10px;">
+            1. Добавляй игроков по одному или целым списком.
+          </div>
+          <div class="pill" style="display:block; border-radius:14px; padding:10px 12px; margin-bottom:10px;">
+            2. Кнопка статуса циклично меняется: <b>Пришёл</b> → <b>Оплачено</b> → сброс.
+          </div>
+          <div class="pill" style="display:block; border-radius:14px; padding:10px 12px; margin-bottom:10px;">
+            3. Во вкладке <b>Рассадка</b> сначала выбери номер игрока сверху, потом нажми на пустое место за столом.
+          </div>
+          <div class="pill" style="display:block; border-radius:14px; padding:10px 12px; margin-bottom:10px;">
+            4. Кнопок вылета и финиша в рассадке больше нет.
+          </div>
+          <div class="pill" style="display:block; border-radius:14px; padding:10px 12px;">
+            5. Во вкладке <b>ИТОГИ</b> можно вручную назначать место и менять баунти кнопками + / −.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-seating" style="display:none">
+    <div class="card">
+      <h2>
+        <span>Рассадка</span>
+        <small>сначала выбери номер игрока сверху, затем место за столом</small>
+      </h2>
+      <div class="content">
+        <div>
+          <label>Игроки для посадки</label>
+          <div id="selectedPlayerInfo" class="pill" style="margin-bottom:10px; display:none;"></div>
+          <div id="playerTiles" class="playerGrid"></div>
+        </div>
+      </div>
+
+      <div class="tables" id="tablesWrap"></div>
+      <div class="footerNote">
+        Тап по занятому месту снимает игрока. Если сверху выбран игрок, тап по пустому месту сажает его туда.
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-results" style="display:none">
+    <div class="card">
+      <h2>
+        <span>ИТОГИ ТУРНИРА</span>
+        <small>ручное назначение мест, удобные баунти и понятный экспорт</small>
+      </h2>
+      <div class="content">
+        <div class="row3">
+          <div>
+            <label>Очков за 1 баунти</label>
+            <input id="bountyValue" type="number" min="0" step="1" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn" id="btnSaveBountyValue">Сохранить</button>
+          </div>
+          <div>
+            <label>Экспорт итогов</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn secondary" id="btnExportNickPoints">Скачать TXT</button>
+              <button class="btn secondary" id="btnCopyNickPoints">Копировать</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="tableScrollX">
+          <table class="resultsTable">
+            <thead>
+              <tr>
+                <th style="width:100px">Место</th>
+                <th style="width:80px">№</th>
+                <th style="min-width:230px">Ник</th>
+                <th class="right" style="width:110px">Ре-энтри</th>
+                <th class="right" style="width:110px">Аддоны</th>
+                <th class="right" style="width:110px">Входов</th>
+                <th class="right" style="width:190px">Баунти</th>
+                <th class="right" style="width:150px">Очки за место</th>
+                <th class="right" style="width:150px">Очки за баунти</th>
+                <th class="right" style="width:170px">Итоговые очки</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="mt10 muted" style="font-size:12px">
+          Здесь можно вручную указать место каждому игроку. Если место не указано, очки за место будут 0.
+        </div>
+      </div>
+      <div class="footerNote">
+        Формат экспорта: <span class="mono">ник - количество баунти - очки за баунти - итоговое количество очков</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" style="display:none">
+    <div class="grid">
+      <div class="card">
+        <h2>
+          <span>Очки за места</span>
+          <small>пул и распределение</small>
+        </h2>
+        <div class="content">
+          <div class="row3">
+            <div>
+              <label>База очков на 1 оплаченный вход (E)</label>
+              <input id="setE" type="number" min="1" step="1" />
+            </div>
+            <div>
+              <label>Топ-N получает очки за место</label>
+              <input id="setPercentTopN" type="number" min="1" step="1" />
+            </div>
+            <div>
+              <label>Контроль</label>
+              <div class="pill" id="percentSummary" style="height:44px; display:flex; align-items:center;">Сумма: 100%</div>
+            </div>
+          </div>
+
+          <div class="mt12">
+            <label>Проценты распределения для топ-N</label>
+            <textarea id="setPercents" rows="4" spellcheck="false" placeholder="Пример: 20,15,12,10,8,7,6,5,4,3,3,2"></textarea>
+          </div>
+
+          <div class="mt12" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="btnSaveSettings">Сохранить</button>
+            <button class="btn secondary" id="btnDefaultSettings">Дефолт</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Рассадка</span>
+          <small>число столов и мест</small>
+        </h2>
+        <div class="content">
+          <div class="row3">
+            <div>
+              <label>Столов всего</label>
+              <input id="setTables" type="number" min="1" step="1" />
+            </div>
+            <div>
+              <label>Мест за столом</label>
+              <input id="setSeats" type="number" min="1" step="1" />
+            </div>
+            <div>
+              <label>Отображаемых столов</label>
+              <input id="setInitialTables" type="number" min="1" step="1" />
+            </div>
+          </div>
+
+          <div class="mt12" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn secondary" id="btnApplySeating">Применить</button>
+            <button class="btn danger" id="btnClearSeating">Очистить рассадку</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_PERCENTS = [25.0,13.1,9.5,7.5,6.3,5.5,4.8,4.3,3.9,2.6,2.5,2.4,2.3,2.2,2.1,2.1,2.0,1.9];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+// Получаем ID турнира из URL
+const urlParams = new URLSearchParams(window.location.search);
+const tournamentId = urlParams.get('id');
+
+if (!tournamentId) {
+  window.location.href = 'tournaments-list.html';
+}
+
+document.getElementById('tournamentId').value = tournamentId;
+
+// Состояние приложения
+let state = {
+  meta: { nextNumber: 1, selectedPlayerId: null },
+  settings: {
+    E: 100,
+    percentTopN: 18,
+    percents: [...DEFAULT_PERCENTS],
+    tables: 6,
+    seats: 10,
+    initialTables: 6,
+    bountyValue: 50,
+  },
+  players: [],
+  seating: [],
+};
+
+// Вспомогательные функции
+function clampInt(v, min=0, max=null){
+  const n = Math.floor(Number(v));
+  if(!Number.isFinite(n)) return min;
+  let x = Math.max(min, n);
+  if(max!=null) x = Math.min(max, x);
+  return x;
+}
+
+function escapeHtml(str){
+  return String(str||"").replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+
+function defaultPercentCurve(n=18){
+  const slice = DEFAULT_PERCENTS.slice(0, Math.max(1, n));
+  const sum = slice.reduce((a,b)=>a+b,0) || 100;
+  return slice.map((v) => (v/sum)*100);
+}
+
+function makeEmptySeating(tables=6, seats=10){
+  const t = [];
+  for(let ti=0; ti<tables; ti++){
+    const row = [];
+    for(let si=0; si<seats; si++) row.push(null);
+    t.push(row);
+  }
+  return t;
+}
+
+function normalizePercents(arr){
+  const nums = arr.map((x)=>Number(x)).filter((x)=>Number.isFinite(x) && x>0);
+  if(!nums.length) return defaultPercentCurve(state.settings.percentTopN||18);
+  const sum = nums.reduce((a,b)=>a+b,0);
+  return nums.map((v) => (v/sum)*100);
+}
+
+function parsePercentsInput(raw, topN){
+  const text = String(raw||"").trim();
+  if(!text) return defaultPercentCurve(topN);
+  const lines = text.split(/\n+/).map((s)=>s.trim()).filter(Boolean);
+  let nums = [];
+  if(lines.length > 1){
+    nums = lines.map((line)=>{
+      const m = line.match(/(\d+[.,]?\d*)\s*%?\s*$/);
+      return m ? Number(m[1].replace(',', '.')) : NaN;
+    }).filter((x)=>Number.isFinite(x) && x>0);
+  }else{
+    nums = text
+      .replace(/%/g, ' ')
+      .replace(/[—–-]/g, ' ')
+      .split(/[;\n]+/)
+      .flatMap((part) => part.split(/[, ]+/))
+      .map((s)=>s.trim())
+      .filter(Boolean)
+      .map((s)=>Number(s.replace(',', '.')))
+      .filter((x)=>Number.isFinite(x) && x>0);
+  }
+  if(!nums.length) return defaultPercentCurve(topN);
+  return normalizePercents(nums.slice(0, topN));
+}
+
+function formatPercentList(arr){
+  return (arr||[]).map((x,i)=>`${i+1} место — ${Number(x).toFixed(1).replace('.', ',')}%`).join("\n");
+}
+
+function parseBulkText(text){
+  return String(text||"")
+    .replace(/\r/g, "\n")
+    .split(/\n|,|;/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+function normalizeSeating(){
+  const T = clampInt(state.settings.tables, 1);
+  const S = clampInt(state.settings.seats, 1);
+  const next = makeEmptySeating(T, S);
+  for(let ti=0; ti<Math.min(T, state.seating.length); ti++){
+    for(let si=0; si<Math.min(S, (state.seating[ti]||[]).length); si++) next[ti][si] = state.seating[ti][si] ?? null;
+  }
+  state.seating = next;
+  const ids = new Set(state.players.map((p)=>p.id));
+  for(let ti=0; ti<T; ti++) for(let si=0; si<S; si++) if(state.seating[ti][si] && !ids.has(state.seating[ti][si])) state.seating[ti][si] = null;
+}
+
+function findPlayer(id){ return state.players.find((p)=>p.id===id) || null; }
+
+function isPlayerSeated(playerId){
+  for(let ti=0; ti<state.seating.length; ti++){
+    for(let si=0; si<(state.seating[ti]||[]).length; si++) if(state.seating[ti][si]===playerId) return {seated:true, t:ti, s:si};
+  }
+  return {seated:false, t:-1, s:-1};
+}
+
+function unseatPlayer(playerId){
+  for(let ti=0; ti<state.seating.length; ti++) for(let si=0; si<(state.seating[ti]||[]).length; si++) if(state.seating[ti][si]===playerId) state.seating[ti][si]=null;
+}
+
+function totalReentries(){ return state.players.reduce((s,p)=>s + Number(p.reentries||0), 0); }
+
+function totalAddons(){ return state.players.reduce((s,p)=>s + Number(p.addons||0), 0); }
+
+function totalPaidPlayers(){ return state.players.filter((p)=>Number(p.status||0)===2).length; }
+
+function totalPaidUnits(){ return totalPaidPlayers() + totalReentries() + totalAddons(); }
+
+function totalEntriesForPlayer(p){ return (Number(p.status||0)===2 ? 1 : 0) + Number(p.reentries||0) + Number(p.addons||0); }
+
+function getEntryMultiplier(){ return 1; }
+
+function cycleStatus(player){ player.status = ((Number(player.status||0) + 1) % 3); }
+
+function statusLabel(status){ return status===2 ? 'Оплачено' : status===1 ? 'Пришёл' : 'Не пришёл'; }
+
+function statusButtonClass(status){ return status===2 ? 'warn' : status===1 ? 'ok' : 'secondary'; }
+
+function calcPlacementPoints(){
+  const E = Number(state.settings.E)||100;
+  const pool = E * totalPaidUnits();
+  const topN = clampInt(state.settings.percentTopN, 1);
+  let perc = Array.isArray(state.settings.percents) ? [...state.settings.percents] : [];
+  if(perc.length < topN) perc = defaultPercentCurve(topN);
+  perc = normalizePercents(perc.slice(0, topN));
+  state.settings.percents = perc;
+  const pointsByPlace = {};
+  for(let place=1; place<=topN; place++) pointsByPlace[place] = Math.round(pool * (perc[place-1]/100));
+  return {pool, pointsByPlace};
+}
+
+function placeOf(player){
+  const n = Number(player.manualPlace);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function setTab(name){
+  $$('.tabbtn').forEach((b)=>b.classList.toggle('active', b.dataset.tab===name));
+  $('#tab-players').style.display = name==='players' ? '' : 'none';
+  $('#tab-seating').style.display = name==='seating' ? '' : 'none';
+  $('#tab-results').style.display = name==='results' ? '' : 'none';
+  $('#tab-settings').style.display = name==='settings' ? '' : 'none';
+  if(name==='results') renderResults();
+}
+
+function renderStats(){
+  $('#statPlayers').textContent = state.players.length;
+  $('#statReentries').textContent = totalReentries();
+  $('#statAddons').textContent = totalAddons();
+  $('#statPaidUnits').textContent = totalPaidUnits();
+}
+
+function sortPlayers(list){
+  const sortSel = $('#inSort');
+  const s = sortSel ? sortSel.value : 'numAsc';
+  const copy = [...list];
+  if(s==='numAsc') copy.sort((a,b)=>a.num-b.num);
+  if(s==='alpha') copy.sort((a,b)=>a.nick.localeCompare(b.nick, 'ru'));
+  if(s==='reentriesDesc') copy.sort((a,b)=>Number(b.reentries||0)-Number(a.reentries||0));
+  if(s==='status') copy.sort((a,b)=>Number(b.status||0)-Number(a.status||0) || a.num-b.num);
+  return copy;
+}
+
+function renderPlayers(){
+  const searchEl = $('#inSearch');
+  const q0 = ((searchEl && searchEl.value) || '').trim().toLowerCase();
+  const q = q0.replace(/^#/, '');
+  let list = state.players.filter((p) => !q0 || String(p.nick||'').toLowerCase().includes(q0) || String(p.num).includes(q));
+  list = sortPlayers(list);
+  const tbody = $('#playersBody');
+  tbody.innerHTML = '';
+  for(const p of list){
+    const seated = isPlayerSeated(p.id).seated;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono"><b>${p.num}</b></td>
+      <td>
+        <div style="font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.nick)}</div>
+        <div class="muted" style="font-size:12px; margin-top:4px;">
+          ${seated ? `<span class="badge ok">Посажен</span>` : `<span class="badge">Не посажен</span>`}
+          ${Number(p.status||0)===1 ? `<span class="badge ok">Пришёл</span>` : ``}
+          ${Number(p.status||0)===2 ? `<span class="badge warn">Оплачено</span>` : ``}
+        </div>
+      </td>
+      <td class="right"><div class="counterLine"><button type="button" class="btn tiny secondary" data-act="reMinus" data-id="${p.id}">−</button><span class="count">${Number(p.reentries||0)}</span><button type="button" class="btn tiny secondary" data-act="rePlus" data-id="${p.id}">+</button></div></td>
+      <td class="right"><div class="counterLine"><button type="button" class="btn tiny secondary" data-act="adMinus" data-id="${p.id}">−</button><span class="count">${Number(p.addons||0)}</span><button type="button" class="btn tiny secondary" data-act="adPlus" data-id="${p.id}">+</button></div></td>
+      <td class="right"><button type="button" class="btn small ${statusButtonClass(Number(p.status||0))}" data-act="status" data-id="${p.id}">${statusLabel(Number(p.status||0))}</button></td>
+      <td class="right"><div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;"><button type="button" class="btn small secondary" data-act="rename" data-id="${p.id}">Изм.</button><button type="button" class="btn small danger" data-act="del" data-id="${p.id}">Удалить</button></div></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderPlayerTiles(){
+  const wrap = $('#playerTiles');
+  const info = $('#selectedPlayerInfo');
+  wrap.innerHTML = '';
+  const selected = state.meta.selectedPlayerId ? findPlayer(state.meta.selectedPlayerId) : null;
+  if(selected){
+    const seatInfo = isPlayerSeated(selected.id);
+    info.style.display = 'flex';
+    info.innerHTML = seatInfo.seated ? `Выбран игрок <b>#${selected.num} ${escapeHtml(selected.nick)}</b>. Сейчас сидит: стол ${seatInfo.t+1}, место ${seatInfo.s+1}. Нажми на пустое место, чтобы пересадить.` : `Выбран игрок <b>#${selected.num} ${escapeHtml(selected.nick)}</b>. Нажми на пустое место за столом.`;
+  }else{
+    info.style.display = 'none';
+    info.textContent = '';
+  }
+  const players = state.players.slice().sort((a,b)=>a.num-b.num).filter((p) => !isPlayerSeated(p.id).seated || state.meta.selectedPlayerId===p.id);
+  if(!players.length){ wrap.innerHTML = `<div class="muted">Все игроки уже посажены.</div>`; return; }
+  for(const p of players){
+    const seatedInfo = isPlayerSeated(p.id);
+    const tile = document.createElement('div');
+    tile.className = 'playerTile';
+    tile.dataset.pid = p.id;
+    if(state.meta.selectedPlayerId===p.id) tile.classList.add('selected');
+    if(Number(p.status||0)===1) tile.classList.add('arrived');
+    if(Number(p.status||0)===2) tile.classList.add('paid');
+    if(seatedInfo.seated) tile.classList.add('seated');
+    tile.innerHTML = `<div class="num">#${p.num}</div><div class="nick">${escapeHtml(p.nick)}</div>`;
+    wrap.appendChild(tile);
+  }
+}
+
+function renderTables(){
+  const wrap = $('#tablesWrap');
+  wrap.innerHTML = '';
+  const T = clampInt(state.settings.initialTables,1, state.settings.tables);
+  const S = clampInt(state.settings.seats,1);
+  for(let ti=0; ti<T; ti++){
+    const card = document.createElement('div');
+    card.className = 'tableCard';
+    const count = (state.seating[ti] || []).filter(Boolean).length;
+    card.innerHTML = `<div class="tableHead"><b>Стол ${ti+1}</b><span class="pill">Занято: <b>${count}</b> / ${S}</span></div><div class="seats"></div>`;
+    const seatsEl = card.querySelector('.seats');
+    for(let si=0; si<S; si++){
+      const pid = state.seating[ti]?.[si];
+      const p = pid ? findPlayer(pid) : null;
+      const seat = document.createElement('div');
+      seat.className = 'seat';
+      seat.dataset.table = String(ti);
+      seat.dataset.seat = String(si);
+      if(pid) seat.dataset.pid = pid;
+      seat.dataset.filled = pid ? 'true' : 'false';
+      seat.innerHTML = `<div class="seatTop"><span>Место ${si+1}</span><span class="muted mono"></span></div><div class="seatNum">${p ? `#${p.num}` : '—'}</div><div class="seatNick">${p ? escapeHtml(p.nick) : 'пусто'}</div>`;
+      seatsEl.appendChild(seat);
+    }
+    wrap.appendChild(card);
+  }
+}
+
+function renderResults(){
+  $('#bountyValue').value = state.settings.bountyValue ?? 0;
+  const {pointsByPlace} = calcPlacementPoints();
+  const bountyValue = Number(state.settings.bountyValue||0);
+  const rows = state.players.map((p)=>{
+    const place = placeOf(p);
+    const entries = totalEntriesForPlayer(p);
+    const mult = getEntryMultiplier(entries || 1);
+    const base = place ? (pointsByPlace[place] || 0) : 0;
+    const placementPts = place ? Math.round(base * mult) : 0;
+    const bounties = Number(p.bounties||0);
+    const bountyPts = Math.round(bounties * bountyValue);
+    const total = placementPts + bountyPts;
+    return {p, place, entries, placementPts, bounties, bountyPts, total};
+  }).sort((a,b)=> (a.place ?? 999999) - (b.place ?? 999999) || a.p.num-b.p.num);
+  const tbody = $('#resultsBody');
+  tbody.innerHTML = '';
+  for(const r of rows){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input data-act="placeInput" data-id="${r.p.id}" type="number" min="1" step="1" value="${r.place ?? ''}" placeholder="—" style="max-width:90px; text-align:right; padding:8px 10px; border-radius:12px;" /></td><td class="mono"><b>${r.p.num}</b></td><td>${escapeHtml(r.p.nick)}</td><td class="right mono">${Number(r.p.reentries||0)}</td><td class="right mono">${Number(r.p.addons||0)}</td><td class="right mono">${r.entries}</td><td class="right"><div class="counterLine"><button type="button" class="btn tiny secondary" data-act="bMinus" data-id="${r.p.id}">−</button><span class="count">${r.bounties}</span><button type="button" class="btn tiny secondary" data-act="bPlus" data-id="${r.p.id}">+</button></div></td><td class="right mono">${r.placementPts.toLocaleString('ru-RU')}</td><td class="right mono">${r.bountyPts.toLocaleString('ru-RU')}</td><td class="right mono"><b>${r.total.toLocaleString('ru-RU')}</b></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderSettings(){
+  $('#setE').value = state.settings.E;
+  $('#setPercentTopN').value = state.settings.percentTopN;
+  const percents = (state.settings.percents||[]).slice(0, state.settings.percentTopN||18);
+  $('#setPercents').value = formatPercentList(percents);
+  $('#percentSummary').textContent = `Сумма: ${percents.reduce((a,b)=>a+Number(b||0),0).toFixed(1).replace('.', ',')}%`;
+  $('#setTables').value = state.settings.tables;
+  $('#setSeats').value = state.settings.seats;
+  $('#setInitialTables').value = state.settings.initialTables;
+}
+
+function renderAll(){ renderStats(); renderPlayers(); renderPlayerTiles(); renderTables(); renderResults(); renderSettings(); }
+
+function buildNickPointsText(){
+  const bountyValue = Number(state.settings.bountyValue||0);
+  const {pointsByPlace} = calcPlacementPoints();
+  const rows = state.players.map((p)=>{
+    const place = placeOf(p);
+    const entries = totalEntriesForPlayer(p);
+    const mult = getEntryMultiplier(entries || 1);
+    const base = place ? (pointsByPlace[place] || 0) : 0;
+    const placementPts = place ? Math.round(base * mult) : 0;
+    const bounties = Number(p.bounties||0);
+    const bountyPts = Math.round(bounties * bountyValue);
+    const total = placementPts + bountyPts;
+    return {p, place, bounties, bountyPts, total};
+  }).sort((a,b)=> (a.place ?? 999999) - (b.place ?? 999999) || a.p.num-b.p.num);
+  return rows.map((r) => `${r.p.nick} - ${r.bounties} - ${r.bountyPts} - ${r.total}`).join('\n');
+}
+
+function downloadText(filename, text){
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// API функции для работы с сервером
+async function showLoading(show) {
+  const el = $('#loading');
+  if (el) {
+    if (show) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  }
+}
+
+async function apiSave(showLoader = true) {
+  if (showLoader) await showLoading(true);
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'save_state',
+        state: state
+      })
+    });
+    if (!response.ok) {
+      const data = await response.json();
+      console.error('Save error:', data.error);
+    }
+  } catch (e) {
+    console.error('Save failed:', e);
+  } finally {
+    if (showLoader) await showLoading(false);
+  }
+}
+
+async function apiLoad() {
+  await showLoading(true);
+  try {
+    const response = await fetch(`/api/admin-tournament.php?tournament_id=${tournamentId}`);
+    if (!response.ok) {
+      if (response.status === 404) {
+        window.location.href = 'tournaments-list.html';
+        return;
+      }
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    if (data.success) {
+      state = data;
+      normalizeSeating();
+      renderAll();
+    }
+  } catch (e) {
+    console.error('Load failed:', e);
+    alert('Ошибка загрузки данных. Проверьте подключение к серверу.');
+  } finally {
+    await showLoading(false);
+  }
+}
+
+async function refresh(showLoader = true) {
+  if (showLoader) await showLoading(true);
+  await apiSave(false);
+  renderAll();
+  if (showLoader) await showLoading(false);
+}
+
+// Обработчики событий
+function bindTap(el, handler){
+  if(!el) return;
+  let touchHandled = false;
+  el.addEventListener('touchend', (e)=>{
+    touchHandled = true;
+    e.preventDefault();
+    handler(e);
+    setTimeout(()=>{ touchHandled = false; }, 400);
+  }, {passive:false});
+  el.addEventListener('click', (e)=>{
+    if(touchHandled){ e.preventDefault(); return; }
+    handler(e);
+  });
+}
+
+// Инициализация событий
+$$('.tabbtn').forEach((btn) => bindTap(btn, ()=> setTab(btn.dataset.tab)));
+
+bindTap($('#btnAdd'), async ()=>{
+  const nick = ($('#inNick').value||'').trim();
+  if(!nick){ alert('Нужен ник.'); return; }
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'add_players',
+        names: [nick],
+        reentries: clampInt($('#inReentries').value, 0),
+        addons: clampInt($('#inAddons').value, 0)
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      $('#inNick').value = '';
+      $('#inReentries').value = '0';
+      $('#inAddons').value = '0';
+      await apiLoad();
+    } else {
+      alert('Ошибка при добавлении игрока');
+    }
+  } catch (e) {
+    console.error('Add player error:', e);
+    alert('Ошибка соединения');
+  } finally {
+    await showLoading(false);
+  }
+});
+
+$('#inNick').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); $('#btnAdd').click(); }});
+
+$('#bulkFile').addEventListener('change', async (e)=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  $('#bulkInput').value = await file.text();
+});
+
+bindTap($('#btnBulkAdd'), async ()=>{
+  const names = parseBulkText($('#bulkInput').value);
+  if(!names.length){ alert('Вставь список игроков или загрузи TXT-файл.'); return; }
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'add_players',
+        names: names
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      $('#bulkInput').value = '';
+      await apiLoad();
+      alert(`Добавлено игроков: ${data.added}`);
+    } else {
+      alert('Ошибка при добавлении игроков');
+    }
+  } catch (e) {
+    console.error('Bulk add error:', e);
+    alert('Ошибка соединения');
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnClearBulk'), ()=>{ $('#bulkInput').value=''; $('#bulkFile').value=''; });
+
+$('#inSearch').addEventListener('input', renderPlayers);
+$('#inSort').addEventListener('change', renderPlayers);
+
+bindTap($('#btnResetSeating'), async ()=>{
+  if(!confirm('Очистить рассадку?')) return;
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'clear_seating'
+      })
+    });
+    
+    if (response.ok) {
+      state.seating = makeEmptySeating(state.settings.tables, state.settings.seats);
+      state.meta.selectedPlayerId = null;
+      await apiLoad();
+    }
+  } catch (e) {
+    console.error('Reset seating error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnResetAll'), async ()=>{
+  if(!confirm('Сбросить всё (игроки, рассадка, итоги, настройки)?')) return;
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'reset_all'
+      })
+    });
+    
+    if (response.ok) {
+      state = {
+        meta: { nextNumber: 1, selectedPlayerId: null },
+        settings: {
+          E: 100,
+          percentTopN: 18,
+          percents: [...DEFAULT_PERCENTS],
+          tables: 6,
+          seats: 10,
+          initialTables: 6,
+          bountyValue: 50,
+        },
+        players: [],
+        seating: makeEmptySeating(6,10),
+      };
+      renderAll();
+    }
+  } catch (e) {
+    console.error('Reset all error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnSaveBountyValue'), async ()=>{ 
+  state.settings.bountyValue = clampInt($('#bountyValue').value, 0);
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'update_settings',
+        bountyValue: state.settings.bountyValue
+      })
+    });
+    
+    if (response.ok) {
+      renderResults();
+      alert('Сохранено: очков за баунти.');
+    }
+  } catch (e) {
+    console.error('Bounty value save error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnExportNickPoints'), ()=> downloadText(`itogi-${new Date().toISOString().slice(0,10)}.txt`, buildNickPointsText()));
+
+bindTap($('#btnCopyNickPoints'), async ()=>{
+  const txt = buildNickPointsText();
+  try{ await navigator.clipboard.writeText(txt); alert('Скопировано в буфер обмена.'); }
+  catch(e){ alert('Не удалось скопировать. Используй кнопку Скачать TXT.'); }
+});
+
+bindTap($('#btnSaveSettings'), async ()=>{
+  state.settings.E = clampInt($('#setE').value, 1);
+  state.settings.percentTopN = clampInt($('#setPercentTopN').value, 1);
+  state.settings.percents = parsePercentsInput($('#setPercents').value, state.settings.percentTopN);
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'update_settings',
+        ...state.settings
+      })
+    });
+    
+    if (response.ok) {
+      renderSettings();
+      alert('Настройки очков сохранены.');
+    }
+  } catch (e) {
+    console.error('Settings save error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnDefaultSettings'), async ()=>{ 
+  state.settings.E = 100; 
+  state.settings.percentTopN = 18; 
+  state.settings.percents = [...DEFAULT_PERCENTS]; 
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'update_settings',
+        ...state.settings
+      })
+    });
+    
+    if (response.ok) {
+      renderSettings();
+    }
+  } catch (e) {
+    console.error('Default settings error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnApplySeating'), async ()=>{
+  state.settings.tables = clampInt($('#setTables').value, 1);
+  state.settings.seats = clampInt($('#setSeats').value, 1);
+  state.settings.initialTables = clampInt($('#setInitialTables').value, 1, state.settings.tables);
+  normalizeSeating();
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'update_settings',
+        ...state.settings
+      })
+    });
+    
+    if (response.ok) {
+      await apiLoad();
+      alert('Параметры рассадки применены.');
+    }
+  } catch (e) {
+    console.error('Seating apply error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+bindTap($('#btnClearSeating'), async ()=>{
+  if(!confirm('Очистить рассадку? Игроки и итоги останутся.')) return;
+  
+  await showLoading(true);
+  
+  try {
+    const response = await fetch('/api/admin-tournament.php', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tournament_id: tournamentId,
+        action: 'clear_seating'
+      })
+    });
+    
+    if (response.ok) {
+      state.seating = makeEmptySeating(state.settings.tables, state.settings.seats);
+      state.meta.selectedPlayerId = null;
+      await apiLoad();
+    }
+  } catch (e) {
+    console.error('Clear seating error:', e);
+  } finally {
+    await showLoading(false);
+  }
+});
+
+// Обработка кликов на динамические элементы
+document.addEventListener('click', async (e)=>{
+  const tile = e.target.closest('.playerTile[data-pid]');
+  if(tile){
+    const pid = tile.dataset.pid;
+    state.meta.selectedPlayerId = state.meta.selectedPlayerId===pid ? null : pid;
+    renderPlayerTiles();
+    return;
+  }
+  
+  const seat = e.target.closest('.seat[data-table][data-seat]');
+  if(seat){
+    const ti = clampInt(seat.dataset.table, 0);
+    const si = clampInt(seat.dataset.seat, 0);
+    const pid = seat.dataset.pid || null;
+    
+    if(pid){
+      const pl = findPlayer(pid);
+      if(!pl) return;
+      if(!confirm(`Снять игрока #${pl.num} — ${pl.nick} с места ${si+1} за столом ${ti+1}?`)) return;
+      
+      await showLoading(true);
+      try {
+        const response = await fetch('/api/admin-tournament.php', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tournament_id: tournamentId,
+            action: 'unseat_player',
+            player_id: pid
+          })
+        });
+        
+        if (response.ok) {
+          if (state.seating[ti] && state.seating[ti][si] === pid) {
+            state.seating[ti][si] = null;
+          }
+          await apiLoad();
+        }
+      } catch (e) {
+        console.error('Unseat error:', e);
+      } finally {
+        await showLoading(false);
+      }
+      return;
+    }
+    
+    const selectedId = state.meta.selectedPlayerId;
+    if(!selectedId){ alert('Сначала выбери игрока сверху.'); return; }
+    
+    const pl = findPlayer(selectedId);
+    if(!pl) return;
+    
+    await showLoading(true);
+    try {
+      const response = await fetch('/api/admin-tournament.php', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tournament_id: tournamentId,
+          action: 'seat_player',
+          player_id: selectedId,
+          table: ti,
+          seat: si
+        })
+      });
+      
+      if (response.ok) {
+        state.meta.selectedPlayerId = null;
+        await apiLoad();
+      }
+    } catch (e) {
+      console.error('Seat error:', e);
+    } finally {
+      await showLoading(false);
+    }
+    return;
+  }
+  
+  const btn = e.target.closest('[data-act][data-id]');
+  if(btn && btn.closest('#playersBody')){ 
+    const act = btn.dataset.act;
+    const id = btn.dataset.id;
+    const p = findPlayer(id); 
+    if(!p) return;
+    
+    await showLoading(true);
+    
+    try {
+      let updateData = { player_id: id };
+      
+      if(act==='rePlus') {
+        p.reentries = clampInt((p.reentries||0)+1,0);
+        updateData.reentries = p.reentries;
+      }
+      if(act==='reMinus') {
+        p.reentries = clampInt((p.reentries||0)-1,0);
+        updateData.reentries = p.reentries;
+      }
+      if(act==='adPlus') {
+        p.addons = clampInt((p.addons||0)+1,0);
+        updateData.addons = p.addons;
+      }
+      if(act==='adMinus') {
+        p.addons = clampInt((p.addons||0)-1,0);
+        updateData.addons = p.addons;
+      }
+      if(act==='status') {
+        cycleStatus(p);
+        updateData.status = p.status;
+      }
+      if(act==='rename'){
+        const v = prompt('Ник игрока:', p.nick);
+        if(v==null) return;
+        p.nick = v.trim() || p.nick;
+        updateData.nickname = p.nick;
+      }
+      if(act==='del'){
+        if(!confirm('Удалить игрока?')) return;
+        
+        const response = await fetch('/api/admin-tournament.php', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tournament_id: tournamentId,
+            action: 'delete_player',
+            player_id: id
+          })
+        });
+        
+        if (response.ok) {
+          unseatPlayer(id);
+          state.players = state.players.filter((x)=>x.id!==id);
+          if(state.meta.selectedPlayerId===id) state.meta.selectedPlayerId = null;
+        }
+        await apiLoad();
+        await showLoading(false);
+        return;
+      }
+      
+      // Для всех действий кроме delete
+      if (act !== 'del') {
+        const response = await fetch('/api/admin-tournament.php', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tournament_id: tournamentId,
+            action: 'update_player',
+            ...updateData
+          })
+        });
+        
+        if (response.ok) {
+          await apiLoad();
+        }
+      }
+    } catch (e) {
+      console.error('Player action error:', e);
+    } finally {
+      await showLoading(false);
+    }
+    return;
+  }
+  
+  if(btn && btn.closest('#resultsBody')){
+    const p = findPlayer(btn.dataset.id); if(!p) return;
+    
+    await showLoading(true);
+    
+    try {
+      let updateData = { player_id: p.id };
+      
+      if(btn.dataset.act==='bPlus') {
+        p.bounties = clampInt((p.bounties||0)+1,0);
+        updateData.bounties = p.bounties;
+      }
+      if(btn.dataset.act==='bMinus') {
+        p.bounties = clampInt((p.bounties||0)-1,0);
+        updateData.bounties = p.bounties;
+      }
+      
+      const response = await fetch('/api/admin-tournament.php', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tournament_id: tournamentId,
+          action: 'update_player',
+          ...updateData
+        })
+      });
+      
+      if (response.ok) {
+        await apiLoad();
+      }
+    } catch (e) {
+      console.error('Bounty action error:', e);
+    } finally {
+      await showLoading(false);
+    }
+    return;
+  }
+}, {passive:false});
+
+document.addEventListener('change', async (e)=>{
+  const input = e.target.closest('#resultsBody [data-act="placeInput"][data-id]');
+  if(input){
+    const p = findPlayer(input.dataset.id); if(!p) return;
+    const v = (input.value||'').trim();
+    p.manualPlace = v === '' ? null : clampInt(v, 1, state.players.length);
+    
+    await showLoading(true);
+    
+    try {
+      const response = await fetch('/api/admin-tournament.php', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tournament_id: tournamentId,
+          action: 'update_player',
+          player_id: p.id,
+          manual_place: p.manualPlace
+        })
+      });
+      
+      if (response.ok) {
+        renderResults();
+      }
+    } catch (e) {
+      console.error('Place update error:', e);
+    } finally {
+      await showLoading(false);
+    }
+  }
+});
+
+$('#setPercents').addEventListener('input', ()=>{
+  const topN = clampInt($('#setPercentTopN').value, 1);
+  const temp = parsePercentsInput($('#setPercents').value, topN);
+  $('#percentSummary').textContent = `Сумма: ${temp.reduce((a,b)=>a+Number(b||0),0).toFixed(1).replace('.', ',')}%`;
+});
+
+$('#setPercentTopN').addEventListener('input', ()=>{
+  const topN = clampInt($('#setPercentTopN').value, 1);
+  const temp = parsePercentsInput($('#setPercents').value, topN);
+  $('#percentSummary').textContent = `Сумма: ${temp.reduce((a,b)=>a+Number(b||0),0).toFixed(1).replace('.', ',')}%`;
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(e.target.matches('#resultsBody [data-act="placeInput"]') && e.key==='Enter') e.target.blur();
+});
+
+// Загружаем данные при старте
+apiLoad();
+
+// Сохраняем при закрытии
+window.addEventListener('beforeunload', async () => {
+  await apiSave(false);
+});
+</script>
+
+</body>
+</html>

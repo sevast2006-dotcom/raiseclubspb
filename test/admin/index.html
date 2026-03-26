@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>REIS CLUB — Admin</title>
+  <link rel="stylesheet" href="./admin.css" />
+  <style>
+    .points-input { background: rgba(201,169,89,0.1); }
+    input[readonly] { background: rgba(60,60,60,0.3); cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <div class="title">REIS CLUB</div>
+          <div class="subtitle">Админ-панель</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="authBadge" class="badge">Проверка…</span>
+        <button id="logoutBtn" class="btn btn-ghost hidden">Выйти</button>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section id="loginView" class="card">
+      <h2>Вход</h2>
+      <p class="muted">Введите админ-пароль.</p>
+      <form id="loginForm" class="row">
+        <input id="passwordInput" type="password" placeholder="Пароль" autocomplete="current-password" />
+        <button class="btn btn-primary" type="submit">Войти</button>
+      </form>
+      <div id="loginError" class="error hidden"></div>
+    </section>
+
+    <!-- APP -->
+    <section id="appView" class="hidden">
+      <nav class="tabs">
+        <button class="tab active" data-tab="tournaments">Турниры</button>
+        <button class="tab" data-tab="players">Игроки</button>
+        <button class="tab" data-tab="registrations">Регистрации</button>
+      </nav>
+
+      <div class="grid">
+        <!-- TOURNAMENTS -->
+        <section id="tab-tournaments" class="card">
+          <div class="card-head">
+            <h3>Турниры</h3>
+            <div class="card-actions">
+              <button id="reloadTournaments" class="btn">Обновить</button>
+            </div>
+          </div>
+
+          <details class="create">
+            <summary>+ Создать турнир</summary>
+            <div class="form-grid">
+              <label>Название<input id="tNewTitle" /></label>
+              <label>Серия<input id="tNewSeries" placeholder="Основной" /></label>
+              <label>Дата<input id="tNewDate" type="date" /></label>
+              <label>Время<input id="tNewTime" type="time" /></label>
+              <label>Мест (seats)<input id="tNewSeats" type="number" min="0" value="0" /></label>
+              <label>max_players<input id="tNewMax" type="number" min="0" value="0" /></label>
+              <label>Статус
+                <select id="tNewStatus">
+                  <option value="upcoming">upcoming</option>
+                  <option value="active">active</option>
+                  <option value="completed">completed</option>
+                </select>
+              </label>
+              <label class="span2">Правила<textarea id="tNewRules" rows="3"></textarea></label>
+              <label class="span2">Описание<textarea id="tNewDesc" rows="3"></textarea></label>
+            </div>
+            <button id="createTournamentBtn" class="btn btn-primary">Создать</button>
+            <div id="tCreateMsg" class="muted"></div>
+          </details>
+
+          <div class="table-wrap">
+            <table class="table" id="tournamentsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Название</th>
+                  <th>Серия</th>
+                  <th>Дата</th>
+                  <th>Время</th>
+                  <th>seats</th>
+                  <th>max</th>
+                  <th>status</th>
+                  <th>рег.</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="tournamentsMsg" class="muted"></div>
+        </section>
+
+        <!-- PLAYERS -->
+        <section id="tab-players" class="card hidden">
+          <div class="card-head">
+            <h3>Игроки</h3>
+            <div class="card-actions">
+              <input id="playersSearch" class="search" placeholder="Поиск по нику / имени / telegram_id / username" />
+              <button id="reloadPlayers" class="btn">Обновить</button>
+              <button id="recalcAllBtn" class="btn btn-primary">Пересчитать всех</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" id="playersTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Telegram ID</th>
+                  <th>Username</th>
+                  <th>Nickname</th>
+                  <th>Очки</th>
+                  <th>Баунти</th>
+                  <th>Турниров</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="playersMsg" class="muted"></div>
+        </section>
+
+        <!-- REGISTRATIONS -->
+        <section id="tab-registrations" class="card hidden">
+          <div class="card-head">
+            <h3>Регистрации и результаты</h3>
+            <div class="card-actions">
+              <select id="regTournamentSelect"></select>
+              <button id="reloadRegs" class="btn">Обновить</button>
+              <button id="saveAllResults" class="btn btn-primary">Сохранить все результаты</button>
+            </div>
+          </div>
+
+          <!-- Основной список -->
+          <div style="margin-top: 20px;">
+            <h4>Основной список (результаты турнира)</h4>
+            <p class="muted">Места определяются автоматически по очкам. При изменении очков места пересчитываются.</p>
+            <div class="table-wrap">
+              <table class="table" id="regsMainTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Игрок</th>
+                    <th>Зарегистрирован</th>
+                    <th>Место</th>
+                    <th>Очки (за турнир)</th>
+                    <th>Баунти (за турнир)</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Лист ожидания под основным списком -->
+          <div style="margin-top: 30px;">
+            <h4>Лист ожидания</h4>
+            <div class="table-wrap">
+              <table class="table" id="regsWaitTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>#</th>
+                    <th>Игрок</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+            <p><strong>ℹ️ Как это работает:</strong></p>
+            <ul style="margin-left: 20px; color: var(--muted);">
+              <li><strong>Места определяются автоматически по очкам</strong> (при изменении очков)</li>
+              <li>Баунти отображается, но <strong>не влияет на места</strong></li>
+              <li>Очки и баунти вводятся только за этот турнир</li>
+              <li>При сохранении автоматически пересчитывается общий рейтинг игроков</li>
+              <li>В общем рейтинге отображаются суммы по всем турнирам</li>
+            </ul>
+          </div>
+
+          <div id="regsMsg" class="muted" style="margin-top: 10px;"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>

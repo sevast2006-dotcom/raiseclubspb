@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAISE CLUB</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1A0B0B">
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" aria-label="На главную">
+        <div class="brand__logo" aria-hidden="true">
+          <img src="./images/logo.png" alt="RAISE CLUB" class="brand__img">
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ===================== MAIN ===================== -->
+      <section class="page page--active" id="page-main">
+        <section class="block">
+          <div class="block__head">
+            <div class="block__title">
+              <i class="fa-solid fa-trophy"></i>
+              <span>Ближайший турнир</span>
+            </div>
+            <div class="block__meta" id="nextTournamentDate">—</div>
+          </div>
+
+          <section class="nextcard" id="nextTournamentCard" role="button" tabindex="0">
+            <div class="nextcard__left">
+              <div class="nextcard__name" id="nextTournamentTitle">Загрузка…</div>
+              <div class="nextcard__chips">
+                <div class="chip" id="nextTournamentStatusChip">
+                  <i class="fa-solid fa-user-group"></i>
+                  <span>—</span>
+                </div>
+                <div class="chip">
+                  <i class="fa-regular fa-clock"></i>
+                  <span id="nextTournamentTimeChip">—</span>
+                </div>
+              </div>
+            </div>
+            <div class="nextcard__right" aria-hidden="true">
+              <div class="tlogo"><img id="nextTournamentLogo" src="./photo_2026-02-13_18-08-42.jpg" alt=""></div>
+            </div>
+          </section>
+
+          <div class="progress">
+            <div class="progress__bar">
+              <div class="progress__fill" id="nextTournamentProgressFill" style="width:0%"></div>
+            </div>
+            <div class="progress__row">
+              <div class="progress__txt" id="nextTournamentProgressText">0 / 0 мест</div>
+              <div class="progress__txt">мест занято</div>
+            </div>
+          </div>
+        </section>
+        
+        <section class="block" id="secondTournamentBlock" style="margin-top: 10px;">
+  <div class="block__head">
+    <div class="block__title">
+      <i class="fa-solid fa-calendar"></i>
+      <span>Следующий турнир</span>
+    </div>
+    <div class="block__meta" id="secondTournamentDate">—</div>
+  </div>
+
+  <section class="nextcard" id="secondTournamentCard" role="button" tabindex="0" style="cursor:pointer;">
+    <div class="nextcard__left">
+      <div class="nextcard__name" id="secondTournamentTitle">Загрузка…</div>
+      <div class="nextcard__chips">
+        <div class="chip" id="secondTournamentStatusChip">
+          <i class="fa-solid fa-user-group"></i>
+          <span>—</span>
+        </div>
+        <div class="chip">
+          <i class="fa-regular fa-clock"></i>
+          <span id="secondTournamentTimeChip">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="nextcard__right" aria-hidden="true">
+      <div class="tlogo"><img src="./photo_2026-02-13_18-08-42.jpg" alt=""></div>
+    </div>
+  </section>
+
+  <div class="progress">
+    <div class="progress__bar">
+      <div class="progress__fill" id="secondTournamentProgressFill" style="width:0%"></div>
+    </div>
+    <div class="progress__row">
+      <div class="progress__txt" id="secondTournamentProgressText">0 / 0 мест</div>
+      <div class="progress__txt">мест занято</div>
+    </div>
+  </div>
+</section>
+
+        <!-- ТОП рейтинга -->
+        <section class="block">
+          <div class="block__head block__head--toprating">
+            <div class="block__title">
+              <i class="fa-solid fa-ranking-star"></i>
+              <span>ТОП рейтинга</span>
+            </div>
+          </div>
+
+          <div class="topcols">
+            <div class="topcols__spacer"></div>
+            <div class="topcols__right">
+              <div class="topcol">Баунти</div>
+              <div class="topcol">Очки</div>
+            </div>
+          </div>
+
+          <div class="toplist" id="topRatingList"></div>
+
+          <button class="linkrow" id="openFullRatingBtn" type="button">
+            <span>Весь рейтинг</span>
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </section>
+
+        <!-- Клуб в цифрах -->
+        <section class="block">
+          <div class="block__head">
+            <div class="block__title">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Клуб в цифрах</span>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat__n" id="clubStatsPlayers">0</div>
+              <div class="stat__l">игроков</div>
+            </div>
+            <div class="stat">
+              <div class="stat__n" id="clubStatsTournaments">0</div>
+              <div class="stat__l">турниров</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="actions">
+          <button class="action" id="qnaBtn" type="button">
+            <div class="action__ic"><i class="fa-regular fa-circle-question"></i></div>
+            <div class="action__tx">Q&A</div>
+          </button>
+
+          <button class="action" id="supportBtn" type="button">
+            <div class="action__ic"><i class="fa-regular fa-message"></i></div>
+            <div class="action__tx">Support</div>
+          </button>
+
+          <button class="action" id="aboutBtn" type="button">
+            <div class="action__ic"><i class="fa-solid fa-gem"></i></div>
+            <div class="action__tx">О клубе</div>
+          </button>
+        </section>
+      </section>
+
+      <!-- ===================== TOURNAMENT VIEW ===================== -->
+      <section class="page" id="page-tournament">
+        <div class="pagepad">
+          <div class="pagehead">
+            <button class="backbtn" id="backFromTournament" type="button" aria-label="Назад">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="pagehead__title">Событие</div>
+            <div class="pagehead__spacer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__h" id="tViewTitle">—</div>
+            <div class="kv">
+              <div class="kv__r"><div class="kv__k">Место</div><div class="kv__v" id="tViewLocation">Кожевенная линия, дом 34 Лофт Brosko</div></div>
+              <div class="kv__r"><div class="kv__k">Время</div><div class="kv__v" id="tViewDateTime">—</div></div>
+              <div class="kv__r">
+                <div class="kv__k">Места</div>
+                <div class="kv__v" id="tViewSeats" style="display: flex; align-items: center; gap: 10px;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__h">Формат турнира</div>
+            <div class="txt" id="tViewRules">—</div>
+          </div>
+          <div class="card card--warning">
+  <div class="card__h" style="color:#ff6b6b;">Важно</div>
+  <div class="txt">
+    Пожалуйста, отменяйте участие заранее, если понимаете, что не сможете прийти.<br><br>
+    Неявка без предупреждения блокирует место для игроков из листа ожидания.<br><br>
+    При неявке с <b>активной регистрацией</b> на турнир дальнейшая регистрация в течение <b>2 недель</b> будет возможна только по <b>предоплате</b>.
+  </div>
+</div>
+
+          <div class="card">
+            <div class="card__h">Участники <span id="tViewStatus" style="font-size: 14px; margin-left: 10px;"></span></div>
+            <div class="plist" id="tViewPlayersList"></div>
+          </div>
+
+          <div class="card" style="display: none;">
+            <div class="card__h">Лист ожидания</div>
+            <div class="plist" id="tViewWaitingList"></div>
+          </div>
+
+          <button class="bigbtn" id="tViewActionBtn" type="button">—</button>
+        </div>
+      </section>
+
+      <!-- ===================== TOURNAMENTS (СПИСОК ТУРНИРОВ) ===================== -->
+      <section class="page" id="page-tournaments">
+        <div class="pagepad">
+          <div class="pagehead">
+            <div class="pagehead__title">Календарь</div>
+          </div>
+
+          <button class="filter" id="seriesBtn" type="button">
+            <i class="fa-solid fa-layer-group"></i>
+            <span id="seriesLabel">Глобальный</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+
+          <div class="filter-tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <button class="filter-tab active" id="filterAll" type="button">Все</button>
+            <button class="filter-tab" id="filterUpcoming" type="button">Предстоящие</button>
+            <button class="filter-tab" id="filterCompleted" type="button">Прошедшие</button>
+          </div>
+
+          <!-- Список турниров -->
+          <div class="calendar-list" id="tournamentsList"></div>
+        </div>
+      </section>
+
+      <!-- ===================== PROFILE ===================== -->
+      <section class="page" id="page-profile">
+        <div class="pagepad">
+          <div class="pagehead">
+            <div class="pagehead__title">Профиль</div>
+            <button class="filter" id="emailLogoutBtn" type="button" style="display:none; margin-left:auto;">Выйти</button>
+          </div>
+
+          <div class="card">
+            <div class="profileTop">
+              <div class="profile-avatar" id="profileAvatar">
+                <div class="avatar-placeholder">LB</div>
+              </div>
+              <div class="profileTop__txt">
+                <div class="profileTop__name" id="profileName">—</div>
+                <div class="profileEdit">
+                  <input class="profileEdit__i" id="profileNickInput" maxlength="24" placeholder="Изменить ник"/>
+                  <button class="profileEdit__b" id="profileNickSave" type="button">Сохранить</button>
+                </div>
+                <div class="profileTop__sub">личная статистика</div>
+              </div>
+            </div>
+
+            <div class="stats stats--3">
+              <div class="stat">
+                <div class="stat__n" id="profilePoints">0</div>
+                <div class="stat__l">очки</div>
+              </div>
+              <div class="stat">
+                <div class="stat__n" id="profileBounty">0</div>
+                <div class="stat__l">баунти</div>
+              </div>
+              <div class="stat">
+                <div class="stat__n" id="profileTournaments">0</div>
+                <div class="stat__l">события</div>
+              </div>
+            </div>
+          </div>
+
+
+
+          <div class="card" id="bindEmailBlock" style="display:none; margin-top:14px;">
+            <div class="card__h">Привязать email</div>
+            <div class="txt" style="margin-bottom:10px; color:rgba(247,243,234,.72)">Привяжи почту к текущему Telegram-аккаунту. Потом в браузере можно входить по коду из письма.</div>
+            <div class="profileEdit" style="margin-bottom:10px;">
+              <input class="profileEdit__i" id="bindEmailInput" type="email" placeholder="your@email.com" />
+              <button class="profileEdit__b" id="bindEmailSendBtn" type="button">Получить код</button>
+            </div>
+            <div id="bindEmailCodeWrap" style="display:none;">
+              <div class="profileEdit">
+                <input class="profileEdit__i" id="bindEmailCodeInput" maxlength="6" placeholder="Код из письма" />
+                <button class="profileEdit__b" id="bindEmailVerifyBtn" type="button">Подтвердить</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="emailLinkedBlock" style="display:none; margin-top:14px;">
+            <div class="card__h">Привязанный email</div>
+            <div class="txt" id="linkedEmailValue">—</div>
+          </div>
+
+          <div class="card" id="emailLoginBlock" style="display:none; margin-top:14px;">
+            <div class="card__h">Вход по email</div>
+            <div class="txt" style="margin-bottom:10px; color:rgba(247,243,234,.72)">Для входа в браузере введи email, получи код и подтверди его.</div>
+            <div class="profileEdit" style="margin-bottom:10px;">
+              <input class="profileEdit__i" id="emailLoginInput" type="email" placeholder="your@email.com" />
+              <button class="profileEdit__b" id="emailLoginSendBtn" type="button">Получить код</button>
+            </div>
+            <div id="emailLoginCodeWrap" style="display:none;">
+              <div class="profileEdit">
+                <input class="profileEdit__i" id="emailLoginCodeInput" maxlength="6" placeholder="Код из письма" />
+                <button class="profileEdit__b" id="emailLoginVerifyBtn" type="button">Войти</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__h">Мои записи</div>
+            <div class="plist" id="profileRegsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== RATING ===================== -->
+      <section class="page" id="page-rating">
+        <div class="pagepad">
+          <div class="pagehead">
+            <button class="backbtn" id="backFromRating" type="button" aria-label="Назад">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="pagehead__title">Рейтинг</div>
+            <div class="pagehead__spacer"></div>
+          </div>
+
+          <div class="card">
+            <button class="filter" id="ratingSeriesBtn" style="margin-bottom: 12px;">
+              <i class="fa-solid fa-layer-group"></i>
+              <span id="ratingSeriesLabel">Глобальный</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            
+            <div style="position: relative; margin-bottom: 16px;">
+              <input type="text" class="search-input" id="ratingSearchInput" placeholder="Поиск по никнейму" style="width: 100%; padding-left: 40px;">
+              <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gold); opacity: 0.7;"></i>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="tableHead">
+              <div>#</div>
+              <div class="tableHead__nick">Никнейм</div>
+              <div class="tr sortable" data-sort="bounty" id="sortBounty" style="text-align: center; cursor: pointer;">
+                Баунти
+                <i class="fa-solid fa-arrow-down-wide-short" style="margin-left: 6px; font-size: 11px;"></i>
+              </div>
+              <div class="tr sortable" data-sort="points" id="sortPoints" style="text-align: center; cursor: pointer;">
+                Очки
+                <i class="fa-solid fa-arrow-down-wide-short" style="margin-left: 6px; font-size: 11px;"></i>
+              </div>
+            </div>
+            <div id="ratingTableBody"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="dock" aria-label="Меню">
+      <button class="dock__i dock__i--on" data-page="main" type="button" aria-label="Главная">
+        <i class="fa-solid fa-house"></i>
+      </button>
+      <button class="dock__i" data-page="tournaments" type="button" aria-label="Календарь">
+        <i class="fa-solid fa-calendar-days"></i>
+      </button>
+      <button class="dock__i" data-page="rating" type="button" aria-label="Рейтинг">
+        <i class="fa-solid fa-trophy"></i>
+      </button>
+      <button class="dock__i" data-page="profile" type="button" aria-label="Профиль">
+        <i class="fa-solid fa-user"></i>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Consent Modal (User Agreement) -->
+  <div class="modal" id="consentModal">
+    <div class="modal__box">
+      <div class="modal__h">Пользовательское соглашение</div>
+      <div class="modal__body" id="consentScroll" style="max-height: 50vh; overflow-y: auto;">
+        <p>СОГЛАСИЕ УЧАСТНИКА</p>
+        <p>С ПРАВИЛАМИ НЕКОММЕРЧЕСКИХ КЛУБНЫХ ИНТЕЛЛЕКТУАЛЬНО-СОРЕВНОВАТЕЛЬНЫХ МЕРОПРИЯТИЙ</p>
+        <p>Я настоящим подтверждаю, что добровольно, осознанно и без какого-либо принуждения принимаю условия участия в клубных мероприятиях, проводимых Индивидуальным предпринимателем Лебедевым Даниилом Владимировичем, место осуществления деятельности: г. Санкт-Петербург, Кожевенная линия 30, лофт BROSKO. (далее — «Организатор»).</p>
+        <div style="height:12px"></div>
+        <p>1. Исчерпывающее определение правовой природы мероприятий</p>
+        <p>1.1. Мне разъяснено и понятно, что проводимые мероприятия:</p>
+        <p>не являются азартными играми;</p>
+        <p>не являются пари;</p>
+        <p>не являются лотереями;</p>
+        <p>не являются конкурсами с призами;</p>
+        <p>не являются соревнованиями за вознаграждение;</p>
+        <p>не связаны с риском утраты денежных средств;</p>
+        <p>не предполагают получения имущественной или экономической выгоды.</p>
+        <p>1.2. Мероприятия представляют собой некоммерческую форму интеллектуального досуга, основанную на правилах логической настольной игры, используемой исключительно как модель соревнования, без финансового содержания.</p>
+        <p>1.3. Используемые игровые элементы (карты, фишки, жетоны, очки, рейтинги):</p>
+        <p>не имеют денежной стоимости;</p>
+        <p>не являются суррогатом денег;</p>
+        <p>не подлежат обмену;</p>
+        <p>не могут быть использованы вне рамок мероприятия.</p>
+        <div style="height:12px"></div>
+        <p>2. Прямой отказ от всех денежных и имущественных элементов</p>
+        <p>2.1. В рамках мероприятий категорически отсутствуют:</p>
+        <p>ставки;</p>
+        <p>бай-ины;</p>
+        <p>кэш;</p>
+        <p>взносы, зависящие от результата;</p>
+        <p>призовые фонды;</p>
+        <p>выплаты;</p>
+        <p>компенсации;</p>
+        <p>подарки имущественного характера.</p>
+        <p>2.2. Я подтверждаю, что:</p>
+        <p>не вношу деньги в связи с участием;</p>
+        <p>не передаю деньги другим участникам;</p>
+        <p>не получаю деньги, вещи, услуги или иные блага.</p>
+        <p>2.3. Любые символические элементы поощрения (грамоты, таблицы результатов, упоминания):</p>
+        <p>не имеют рыночной стоимости;</p>
+        <p>не подлежат оценке;</p>
+        <p>не создают имущественных прав.</p>
+        <div style="height:12px"></div>
+        <p>3. Исключение предпринимательской и доходной деятельности</p>
+        <p>3.1. Я подтверждаю, что участие:</p>
+        <p>не является источником дохода;</p>
+        <p>не рассматривается мной как способ заработка;</p>
+        <p>не связано с предпринимательской деятельностью.</p>
+        <p>3.2. Результаты участия:</p>
+        <p>не могут быть монетизированы;</p>
+        <p>не создают обязательств для Организатора;</p>
+        <p>не подлежат обжалованию в части материальных требований.</p>
+        <div style="height:12px"></div>
+        <p>4. Жёсткий запрет альтернативных интерпретаций</p>
+        <p>4.1. Я осознаю и подтверждаю, что любая попытка трактовать мероприятия как азартные игры является ошибочной и не соответствует их фактическому содержанию.</p>
+        <p>4.2. Я подтверждаю, что никакие устные договорённости, действия третьих лиц или личные ожидания:</p>
+        <p>не изменяют правовую природу мероприятий;</p>
+        <p>не создают для Организатора обязательств.</p>
+        <p>4.3. Я подтверждаю отсутствие у меня:</p>
+        <p>ожиданий выигрыша;</p>
+        <p>ожиданий вознаграждения;</p>
+        <p>ожиданий компенсаций любого рода.</p>
+        <div style="height:12px"></div>
+        <p>5. Полный отказ от претензий</p>
+        <p>5.1. Я добровольно и безусловно отказываюсь от каких-либо претензий к Организатору, связанных с:</p>
+        <p>результатами мероприятий;</p>
+        <p>отсутствием материального поощрения;</p>
+        <p>субъективным восприятием правил;</p>
+        <p>действиями других участников.</p>
+        <p>5.2. Я подтверждаю, что подписание настоящего документа исключает возможность предъявления:</p>
+        <p>гражданско-правовых;</p>
+        <p>административных;</p>
+        <p>имущественных требований к Организатору.</p>
+        <div style="height:12px"></div>
+        <p>6. Дисциплина и контроль</p>
+        <p>6.1. Мне известно, что в помещении:</p>
+        <p>запрещены любые денежные расчёты между участниками;</p>
+        <p>запрещены частные пари;</p>
+        <p>запрещено использование внешних договорённостей.</p>
+        <p>6.2. Нарушение указанных запретов является основанием для немедленного отстранения без объяснения причин.</p>
+        <div style="height:12px"></div>
+        <p>7. Персональные данные и безопасность</p>
+        <p>7.1. Я даю согласие на обработку моих персональных данных в целях:</p>
+        <p>правовой защиты Организатора;</p>
+        <p>обеспечения внутреннего контроля;</p>
+        <p>соблюдения законодательства РФ.</p>
+        <p>7.2. Я уведомлён(а), что помещение может находиться под видеонаблюдением в целях безопасности и фиксации соблюдения правил.</p>
+        <div style="height:12px"></div>
+        <p>8. Осознанность и добровольность</p>
+        <p>8.1. Я подтверждаю, что:</p>
+        <p>полностью прочитал(а) документ;</p>
+        <p>смысл и юридические последствия мне понятны;</p>
+        <p>документ не содержит скрытых условий.</p>
+        <p>8.2. Я подтверждаю, что подписание осуществляется мной в здравом уме, без давления и заблуждений.</p>
+        <div style="height:12px"></div>
+        <p>9. Срок действия и порядок применения согласия**</p>
+        <p>9.1 Настоящее согласие:</p>
+        <p>действует бессрочно с момента подписания;</p>
+        <p>распространяется на все клубные мероприятия, проводимые Организатором, независимо от их даты, формата и периодичности;</p>
+        <p>не требует повторного подписания при каждом последующем участии.</p>
+        <p>9.2 Подписание настоящего документа приравнивается к подтверждению согласия участника со всеми действующими и будущими регламентами мероприятий, размещёнными в помещении клуба либо доведёнными до сведения участника.</p>
+        <p>9.3 Отзыв согласия возможен исключительно в письменной форме, поданной Организатору, и влечёт невозможность дальнейшего участия в мероприятиях.</p>
+        <div style="height:12px"></div>
+        <p>Обработка и защита персональных данных</p>
+        <p>10.1. Я даю добровольное, осознанное и информированное согласие Индивидуальному предпринимателю Лебедеву Даниилом Владимировичем на обработку моих персональных данных в соответствии с Федеральным законом №152-ФЗ «О персональных данных».</p>
+        <p>10.2. В рамках настоящего согласия могут обрабатываться исключительно следующие персональные данные:</p>
+        <p>фамилия, имя, отчество;</p>
+        <p>дата рождения;</p>
+        <p>серия и номер документа, удостоверяющего личность.</p>
+        <p>10.3. Обработка персональных данных осуществляется исключительно в следующих целях:</p>
+        <p>подтверждение достижения возраста 18 лет;</p>
+        <p>идентификация участника клубных мероприятий;</p>
+        <p>обеспечение правопорядка и соблюдения внутренних правил;</p>
+        <p>правовая защита Организатора в случае проверок, споров или претензий;</p>
+        <p>исполнение требований законодательства Российской Федерации.</p>
+        <p>10.4. Обработка персональных данных может включать следующие действия:</p>
+        <p>сбор;</p>
+        <p>запись;</p>
+        <p>систематизацию;</p>
+        <p>хранение;</p>
+        <p>использование;</p>
+        <p>уничтожение.</p>
+        <p>Иные действия, не указанные в настоящем пункте, не допускаются.</p>
+        <p>10.5. Персональные данные:</p>
+        <p>не передаются третьим лицам;</p>
+        <p>не распространяются;</p>
+        <p>не используются в рекламных, маркетинговых или информационных целях;</p>
+        <p>не обрабатываются с использованием автоматизированных систем.</p>
+        <p>10.6. Копии документов, удостоверяющих личность, не изготавливаются и не хранятся.</p>
+        <p>10.7. Персональные данные хранятся в условиях, исключающих доступ третьих лиц, и уничтожаются:</p>
+        <p>при отзыве согласия;</p>
+        <p>при прекращении участия лица в клубных мероприятиях;</p>
+        <p>либо по истечении срока, необходимого для достижения целей обработки.</p>
+        <p>10.8. Согласие на обработку персональных данных действует бессрочно и может быть отозвано мной в письменной форме. Отзыв согласия влечёт невозможность дальнейшего участия в клубных мероприятиях.</p>
+        <div style="height:12px"></div>
+        <p>10. Заключительное подтверждение</p>
+        <p>10.1. Настоящее согласие является окончательным и исчерпывающим подтверждением характера мероприятий.</p>
+        <p>10.2. Документ вступает в силу с момента подписания.</p>
+        <div style="height:12px"></div>
+        <p>11. Организационный взнос</p>
+        <p>11.1. Участие в клубных мероприятиях может предусматривать внесение фиксированного организационного взноса.</p>
+        <p>11. 2. Организационный взнос:</p>
+        <p>является платой за организационные услуги;</p>
+        <p>не является ставкой, пари или формой участия в азартной игре;</p>
+        <p>не зависит от результатов участия;</p>
+        <p>не формирует призовой фонд.</p>
+        <p>11.3. Организационный взнос направляется исключительно на покрытие расходов Организатора, включая:</p>
+        <p>аренду помещения;</p>
+        <p>оборудование и инвентарь;</p>
+        <p>оплату труда персонала;</p>
+        <p>хозяйственные и административные расходы.</p>
+        <p>11.4. Участник подтверждает, что внесение организационного взноса не создаёт права на получение денежных средств, имущества или иных материальных выгод.</p>
+        <p>11.5. Организационный взнос возврату не подлежит, за исключением случаев отмены мероприятия по инициативе Организатора.</p>
+      </div>
+      <div class="modal__row" id="consentNickRow" style="display: none;">
+        <label class="field">
+          <span class="field__l">Ваш никнейм *</span>
+          <input class="field__i" id="consentNick" placeholder="Например: PokerPro" maxlength="24">
+        </label>
+      </div>
+      <div class="modal__row">
+        <button class="bigbtn" id="consentAccept" disabled style="width: 100%; opacity: 0.5;">Принять (прочитайте до конца)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q&A Modal -->
+  <div class="modal" id="qnaModal">
+    <div class="modal__box">
+      <div class="modal__h">Q&A</div>
+      <div class="modal__body" id="qnaBody"></div>
+      <div class="modal__row">
+        <button class="bigbtn" id="qnaClose" style="width: 100%;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal" id="aboutModal">
+    <div class="modal__box">
+      <div class="modal__h">О клубе</div>
+      <div class="modal__body">
+        <div class="aboutgrid">
+          <img src="./images/club-1.jpg" class="aboutimg" alt="RAISE">
+          <img src="./images/club-2.jpg" class="aboutimg" alt="POKER">
+          <img src="./images/club-3.jpg" class="aboutimg" alt="CLUB">
+        </div>
+        <p><b>RAISE CLUB — это сообщество любителей спортивного покера. Мы создаём комфортную среду для интеллектуального досуга без денег и призов. Только спорт, только мастерство!</b></p>
+        <p style="margin-top: 12px;"><i class="fa-solid fa-location-dot" style="color: var(--gold); margin-right: 8px;"></i> Кожевенная линия, 30, Лофт Brosko</p>
+        <p><i class="fa-regular fa-clock" style="color: var(--gold); margin-right: 8px;"></i> Ежедневно с 19:00</p>
+      </div>
+      <div class="modal__row">
+        <button class="bigbtn" id="aboutClose" style="width: 100%;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  
+  <div class="sheet" id="sheet">
+    <div class="sheet__handle"></div>
+    <div class="sheet__title" id="sheetTitle">—</div>
+    <div class="sheet__list" id="sheetList"></div>
+    <button class="sheet__close" id="sheetClose" type="button">Закрыть</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Скрипты подключаем в правильном порядке -->
+  <script src="data-manager.js"></script>
+<script src="./browser-auth-gate.js"></script>
+<script src="app.js"></script>
+<script src="./tg-email-bind-overlay.js?v=2""></script>
+<script src="./onboarding.js"></script>
+</body>
+</html>

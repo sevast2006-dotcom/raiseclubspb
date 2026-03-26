@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Nickname Change</title>
+</head>
+<body>
+    <h1>Тест смены ника</h1>
+    
+    <div>
+        <label>ID игрока:</label>
+        <input type="number" id="playerId" value="21">
+    </div>
+    <div>
+        <label>Новый ник:</label>
+        <input type="text" id="newNick" value="TestNick">
+    </div>
+    <button onclick="testChange()">Тест смены ника</button>
+    <button onclick="checkPlayer()">Проверить игрока</button>
+    
+    <div id="result" style="margin-top: 20px; white-space: pre; background: #f0f0f0; padding: 10px;"></div>
+
+    <script>
+    async function testChange() {
+        const playerId = document.getElementById('playerId').value;
+        const newNick = document.getElementById('newNick').value;
+        
+        document.getElementById('result').textContent = 'Отправка запроса...';
+        
+        try {
+            const response = await fetch('/api/players.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: playerId,
+                    nickname: newNick
+                })
+            });
+            
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify({
+                status: response.status,
+                ok: response.ok,
+                data: data
+            }, null, 2);
+            
+        } catch (e) {
+            document.getElementById('result').textContent = 'Ошибка: ' + e.message;
+        }
+    }
+    
+    async function checkPlayer() {
+        const playerId = document.getElementById('playerId').value;
+        
+        try {
+            const response = await fetch('/api/players.php?id=' + playerId);
+            const data = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+            document.getElementById('result').textContent = 'Ошибка: ' + e.message;
+        }
+    }
+    </script>
+</body>
+</html>

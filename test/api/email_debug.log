@@ -1,0 +1,44 @@
+2026-03-23 09:57:01 | START send_login_code | email=lebedevsevas@yandex.ru
+2026-03-23 09:57:01 | playerByEmail={"id":1142,"telegram_id":null,"telegram_username":null,"name":"Севастьян","nickname":"Севастьян","email":"lebedevsevas@yandex.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-21 21:05:08","tournaments_played":0,"nickname_changed":0,"username":null,"email_verified_at":null,"email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":"$2y$10$EZ\/hwn1BHHaayuUOt9IZQO64TbmfGISXuO4qniR3hRjV6iFMpoBfO","email_login_code_expires_at":"2026-03-23 10:06:47","email_code_sent_at":"2026-03-23 09:51:47","email_bind_target_player_id":null}
+2026-03-23 09:57:01 | code=120094 | player_id=1142
+2026-03-23 09:57:01 | updated player id=1142
+2026-03-23 09:57:01 | MAIL SEND OK for lebedevsevas@yandex.ru
+2026-03-23 10:09:44 | START send_login_code | email=lebedevsasha.lebedew@yandex.ru
+2026-03-23 10:09:44 | playerByEmail=null
+2026-03-23 10:09:44 | creating new player for lebedevsasha.lebedew@yandex.ru
+2026-03-23 10:09:44 | created player={"id":1259,"telegram_id":null,"telegram_username":null,"name":"lebedevsashalebede","nickname":"lebedevsashalebede","email":"lebedevsasha.lebedew@yandex.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-23 10:09:44","tournaments_played":0,"nickname_changed":0,"username":null,"email_verified_at":null,"email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":null,"email_bind_target_player_id":null,"onboarding_completed":0}
+2026-03-23 10:09:44 | code=603558 | player_id=1259
+2026-03-23 10:09:44 | updated player id=1259
+2026-03-23 10:09:45 | MAIL SEND OK for lebedevsasha.lebedew@yandex.ru
+2026-03-23 10:35:58 | START send_login_code | email=qwerty123456712345678@yandex.ru
+2026-03-23 10:35:58 | playerByEmail=null
+2026-03-23 10:35:58 | creating new player for qwerty123456712345678@yandex.ru
+2026-03-23 10:35:58 | created player={"id":1264,"telegram_id":null,"telegram_username":null,"name":"qwerty123456712345","nickname":"qwerty123456712345","email":"qwerty123456712345678@yandex.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-23 10:35:58","tournaments_played":0,"nickname_changed":0,"username":null,"email_verified_at":null,"email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":null,"email_bind_target_player_id":null,"onboarding_completed":0}
+2026-03-23 10:35:59 | code=225535 | player_id=1264
+2026-03-23 10:35:59 | updated player id=1264
+2026-03-23 10:35:59 | MAIL SEND OK for qwerty123456712345678@yandex.ru
+2026-03-23 10:52:29 | START send_login_code | email=o742b17@voenmeh.ru
+2026-03-23 10:52:29 | playerByEmail={"id":62,"telegram_id":1121098820,"telegram_username":null,"name":"Севастьян3","nickname":"Севастьян3","email":"o742b17@voenmeh.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-02 17:55:54","tournaments_played":2,"nickname_changed":1,"username":"sevastyan06","email_verified_at":"2026-03-22 13:24:16","email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":"$2y$10$AURBeLX9UWJwfei\/Qs\/kI.lDGtPfIsN4j6kcJGpoVEStBj3db3tVW","email_login_code_expires_at":"2026-03-23 10:01:01","email_code_sent_at":"2026-03-23 09:46:01","email_bind_target_player_id":null,"onboarding_completed":0}
+2026-03-23 10:52:29 | code=159429 | player_id=62
+2026-03-23 10:52:29 | updated player id=62
+2026-03-23 10:52:29 | MAIL SEND OK for o742b17@voenmeh.ru
+2026-03-23 16:22:38 | START send_login_code | email=o742b17@voenmeh.ru
+2026-03-23 16:22:38 | playerByEmail={"id":64,"telegram_id":6540040084,"telegram_username":null,"name":"Lanzh","nickname":"Lana","email":"o742b17@voenmeh.ru","fixed_number":null,"photo_url":null,"points":311,"bounty":0,"ko":0,"created_at":"2026-03-03 08:39:34","tournaments_played":9,"nickname_changed":1,"username":"iamlebdw","email_verified_at":"2026-03-23 16:20:46","email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":"2026-03-23 16:20:12","email_bind_target_player_id":null,"onboarding_completed":1}
+2026-03-23 16:22:38 | code=973686 | player_id=64
+2026-03-23 16:22:38 | updated player id=64
+2026-03-23 16:22:38 | MAIL SEND OK for o742b17@voenmeh.ru
+2026-03-23 16:37:45 | START send_login_code | email=o742b17@voenmeh.ru
+2026-03-23 16:37:45 | playerByEmail={"id":64,"telegram_id":6540040084,"telegram_username":null,"name":"Lanzh","nickname":"Lana","email":"o742b17@voenmeh.ru","fixed_number":null,"photo_url":null,"points":311,"bounty":0,"ko":0,"created_at":"2026-03-03 08:39:34","tournaments_played":9,"nickname_changed":1,"username":"iamlebdw","email_verified_at":"2026-03-23 16:20:46","email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":"2026-03-23 16:22:38","email_bind_target_player_id":null,"onboarding_completed":1}
+2026-03-23 16:37:45 | code=260809 | player_id=64
+2026-03-23 16:37:45 | updated player id=64
+2026-03-23 16:37:45 | MAIL SEND OK for o742b17@voenmeh.ru
+2026-03-24 18:00:19 | START send_login_code | email=qwerty123456712345678@yandex.ru
+2026-03-24 18:00:19 | playerByEmail=null
+2026-03-24 18:00:19 | creating new player for qwerty123456712345678@yandex.ru
+2026-03-24 18:00:19 | created player={"id":1334,"telegram_id":null,"telegram_username":null,"name":"qwerty123456712345","nickname":"qwerty123456712345","email":"qwerty123456712345678@yandex.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-24 18:00:19","tournaments_played":0,"nickname_changed":0,"username":null,"email_verified_at":null,"email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":null,"email_bind_target_player_id":null,"onboarding_completed":0}
+2026-03-24 18:00:19 | code=175174 | player_id=1334
+2026-03-24 18:00:19 | updated player id=1334
+2026-03-24 18:00:20 | MAIL SEND OK for qwerty123456712345678@yandex.ru
+2026-03-25 20:41:00 | START send_login_code | email=qwerty123456712345678@yandex.ru
+2026-03-25 20:41:00 | playerByEmail=null
+2026-03-25 20:41:00 | created player={"id":1380,"telegram_id":null,"telegram_username":null,"name":"qwerty123456712345","nickname":"qwerty123456712345","email":"qwerty123456712345678@yandex.ru","fixed_number":null,"photo_url":null,"points":0,"bounty":0,"ko":0,"created_at":"2026-03-25 20:41:00","tournaments_played":0,"nickname_changed":0,"username":null,"email_verified_at":null,"email_bind_code_hash":null,"email_bind_code_expires_at":null,"email_login_code_hash":null,"email_login_code_expires_at":null,"email_code_sent_at":null,"email_bind_target_player_id":null,"onboarding_completed":0,"needs_email_prompt":0}
